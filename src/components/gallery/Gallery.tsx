@@ -42,7 +42,11 @@ export function Gallery({ photos }: GalleryProps) {
 
   return (
     <>
-      <GalleryToolbar photoCount={photos.length} view={view} onViewChange={setView} />
+      <GalleryToolbar
+        photoCount={photos.length}
+        view={view}
+        onViewChange={setView}
+      />
 
       {view === "editorial" ? (
         <EditorialGrid photos={photos} onPhotoSelect={openPhoto} />

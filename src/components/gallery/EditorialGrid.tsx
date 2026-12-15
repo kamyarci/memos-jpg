@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 
+import { HorizontalGallery } from "@/components/gallery/HorizontalGallery";
 import { PhotoFrame } from "@/components/gallery/PhotoFrame";
 import { EditorialText } from "@/components/typography/EditorialText";
 import { editorialRows } from "@/data/editorial-layout";
@@ -16,6 +17,20 @@ export function EditorialGrid({ photos, onPhotoSelect }: EditorialGridProps) {
   return (
     <section className="space-y-4" aria-label="Photo gallery">
       {editorialRows.map((row, index) => {
+        if (row[0] === "horizontal") {
+          const horizontalPhotos = row
+            .slice(1)
+            .map((id) => photosById.get(id))
+            .filter((photo): photo is Photo => photo !== undefined);
+
+          return (
+            <HorizontalGallery
+              key={index}
+              photos={horizontalPhotos}
+              onPhotoSelect={onPhotoSelect}
+            />
+          );
+        }
         const items = row
           .map((item) => {
             if (item === "intro" || item === "note") {
@@ -28,7 +43,8 @@ export function EditorialGrid({ photos, onPhotoSelect }: EditorialGridProps) {
 
         const columns = items
           .map((item) => {
-            const ratio = typeof item === "string" ? 0.95 : item.width / item.height;
+            const ratio =
+              typeof item === "string" ? 0.95 : item.width / item.height;
 
             return `minmax(0, ${ratio}fr)`;
           })
@@ -48,7 +64,11 @@ export function EditorialGrid({ photos, onPhotoSelect }: EditorialGridProps) {
               typeof item === "string" ? (
                 <EditorialText key={item} variant={item} />
               ) : (
-                <PhotoFrame key={item.id} photo={item} onPhotoSelect={onPhotoSelect} />
+                <PhotoFrame
+                  key={item.id}
+                  photo={item}
+                  onPhotoSelect={onPhotoSelect}
+                />
               ),
             )}
           </div>

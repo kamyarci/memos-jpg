@@ -8,7 +8,11 @@ interface PhotoFrameProps {
   onPhotoSelect: (photo: Photo) => void;
 }
 
-export function PhotoFrame({ photo, className = "", onPhotoSelect }: PhotoFrameProps) {
+export function PhotoFrame({
+  photo,
+  className = "",
+  onPhotoSelect,
+}: PhotoFrameProps) {
   return (
     <figure className={`min-w-0 ${className}`}>
       <button

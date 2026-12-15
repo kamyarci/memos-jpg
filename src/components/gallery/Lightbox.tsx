@@ -15,7 +15,14 @@ interface LightboxProps {
   onNext: () => void;
 }
 
-export function Lightbox({ photo, index, total, onClose, onPrevious, onNext }: LightboxProps) {
+export function Lightbox({
+  photo,
+  index,
+  total,
+  onClose,
+  onPrevious,
+  onNext,
+}: LightboxProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -57,13 +64,14 @@ export function Lightbox({ photo, index, total, onClose, onPrevious, onNext }: L
           onNext();
         }
       }}
-      className="bg-paper text-ink fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none flex-col overflow-hidden border-0 p-4 open:flex md:p-8"
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none flex-col overflow-hidden border-0 bg-paper p-4 text-ink open:flex md:p-8"
     >
       <header className="flex items-center justify-between gap-4 font-mono text-xs">
         <span>memos.jpg / [{photo.id}]</span>
 
         <span aria-live="polite">
-          {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+          {String(index + 1).padStart(2, "0")} /{" "}
+          {String(total).padStart(2, "0")}
         </span>
 
         <button
@@ -87,7 +95,13 @@ export function Lightbox({ photo, index, total, onClose, onPrevious, onNext }: L
         </button>
 
         <div className="relative h-full min-h-0 w-full">
-          <Image src={photo.src} alt={photo.alt} fill sizes="100vw" className="object-contain" />
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            fill
+            sizes="100vw"
+            className="object-contain"
+          />
         </div>
 
         <button
@@ -107,7 +121,9 @@ export function Lightbox({ photo, index, total, onClose, onPrevious, onNext }: L
           {metadata && <p className="text-muted">{metadata}</p>}
         </div>
 
-        <span className="text-muted hidden md:block">← → navigate / esc close</span>
+        <span className="hidden text-muted md:block">
+          ← → navigate / esc close
+        </span>
       </footer>
     </dialog>
   );

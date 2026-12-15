@@ -8,7 +8,11 @@ interface GalleryToolbarProps {
   onViewChange: (view: GalleryView) => void;
 }
 
-export function GalleryToolbar({ photoCount, view, onViewChange }: GalleryToolbarProps) {
+export function GalleryToolbar({
+  photoCount,
+  view,
+  onViewChange,
+}: GalleryToolbarProps) {
   return (
     <div className="flex items-end justify-between gap-4 py-5">
       <div className="space-y-1 font-mono text-xs">
@@ -17,13 +21,17 @@ export function GalleryToolbar({ photoCount, view, onViewChange }: GalleryToolba
         <p className="text-muted">printed memories.</p>
       </div>
 
-      <div role="group" aria-label="Gallery view" className="flex items-center gap-4">
+      <div
+        role="group"
+        aria-label="Gallery view"
+        className="flex items-center gap-4"
+      >
         <button
           type="button"
           aria-label="Editorial gallery"
           aria-pressed={view === "editorial"}
           onClick={() => onViewChange("editorial")}
-          className={`hover:text-ink cursor-pointer ${
+          className={`cursor-pointer hover:text-ink ${
             view === "editorial" ? "text-ink" : "text-muted"
           }`}
         >
@@ -35,7 +43,7 @@ export function GalleryToolbar({ photoCount, view, onViewChange }: GalleryToolba
           aria-label="Contact sheet"
           aria-pressed={view === "contact-sheet"}
           onClick={() => onViewChange("contact-sheet")}
-          className={`hover:text-ink cursor-pointer ${
+          className={`cursor-pointer hover:text-ink ${
             view === "contact-sheet" ? "text-ink" : "text-muted"
           }`}
         >

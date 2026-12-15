@@ -11,7 +11,7 @@ interface ContactSheetProps {
 export function ContactSheet({ photos, onPhotoSelect }: ContactSheetProps) {
   return (
     <section aria-label="Contact sheet">
-      <div className="text-muted mb-4 flex justify-between font-mono text-xs">
+      <div className="mb-4 flex justify-between font-mono text-xs text-muted">
         <span>contact sheet / 001</span>
         <span>35mm archive</span>
       </div>
