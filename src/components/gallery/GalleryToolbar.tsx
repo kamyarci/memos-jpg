@@ -14,7 +14,7 @@ export function GalleryToolbar({ photoCount, view, onViewChange }: GalleryToolba
       <div className="space-y-1 font-mono text-xs">
         <p>{String(photoCount).padStart(2, "0")} photographs / 01 archive</p>
 
-        <p className="text-muted">an independent photo archive.</p>
+        <p className="text-muted">printed memories.</p>
       </div>
 
       <div role="group" aria-label="Gallery view" className="flex items-center gap-4">

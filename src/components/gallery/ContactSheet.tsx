@@ -5,12 +5,13 @@ import type { Photo } from "@/types/photo";
 
 interface ContactSheetProps {
   photos: Photo[];
+  onPhotoSelect: (photo: Photo) => void;
 }
 
-export function ContactSheet({ photos }: ContactSheetProps) {
+export function ContactSheet({ photos, onPhotoSelect }: ContactSheetProps) {
   return (
     <section aria-label="Contact sheet">
-      <div className="mb-4 flex justify-between font-mono text-xs text-muted">
+      <div className="text-muted mb-4 flex justify-between font-mono text-xs">
         <span>contact sheet / 001</span>
         <span>35mm archive</span>
       </div>
@@ -34,14 +35,21 @@ export function ContactSheet({ photos }: ContactSheetProps) {
                 flex: `${ratio} 0 calc(${ratio} * var(--frame-height))`,
               }}
             >
-              <Image
-                src={photo.src}
-                alt={photo.alt}
-                width={photo.width}
-                height={photo.height}
-                sizes="(max-width: 640px) 50vw, 25vw"
-                className="block h-auto w-full"
-              />
+              <button
+                type="button"
+                onClick={() => onPhotoSelect(photo)}
+                aria-label={`View photograph ${photo.id}`}
+                className="block w-full cursor-zoom-in"
+              >
+                <Image
+                  src={photo.src}
+                  alt={photo.alt}
+                  width={photo.width}
+                  height={photo.height}
+                  sizes="(max-width: 640px) 50vw, 25vw"
+                  className="block h-auto w-full"
+                />
+              </button>
 
               <figcaption className="mt-2 flex justify-between font-mono text-[11px]">
                 <span>[{photo.id}]</span>

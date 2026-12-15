@@ -7,9 +7,10 @@ import type { Photo } from "@/types/photo";
 
 interface EditorialGridProps {
   photos: Photo[];
+  onPhotoSelect: (photo: Photo) => void;
 }
 
-export function EditorialGrid({ photos }: EditorialGridProps) {
+export function EditorialGrid({ photos, onPhotoSelect }: EditorialGridProps) {
   const photosById = new Map(photos.map((photo) => [photo.id, photo]));
 
   return (
@@ -47,7 +48,7 @@ export function EditorialGrid({ photos }: EditorialGridProps) {
               typeof item === "string" ? (
                 <EditorialText key={item} variant={item} />
               ) : (
-                <PhotoFrame key={item.id} photo={item} />
+                <PhotoFrame key={item.id} photo={item} onPhotoSelect={onPhotoSelect} />
               ),
             )}
           </div>
