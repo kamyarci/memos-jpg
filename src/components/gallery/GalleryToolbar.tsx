@@ -1,0 +1,47 @@
+import { LayoutGrid, Grid3X3 } from "lucide-react";
+
+import type { GalleryView } from "@/types/gallery";
+
+interface GalleryToolbarProps {
+  photoCount: number;
+  view: GalleryView;
+  onViewChange: (view: GalleryView) => void;
+}
+
+export function GalleryToolbar({ photoCount, view, onViewChange }: GalleryToolbarProps) {
+  return (
+    <div className="flex items-end justify-between gap-4 py-5">
+      <div className="space-y-1 font-mono text-xs">
+        <p>{String(photoCount).padStart(2, "0")} photographs / 01 archive</p>
+
+        <p className="text-muted">an independent photo archive.</p>
+      </div>
+
+      <div role="group" aria-label="Gallery view" className="flex items-center gap-4">
+        <button
+          type="button"
+          aria-label="Editorial gallery"
+          aria-pressed={view === "editorial"}
+          onClick={() => onViewChange("editorial")}
+          className={`hover:text-ink cursor-pointer ${
+            view === "editorial" ? "text-ink" : "text-muted"
+          }`}
+        >
+          <LayoutGrid size={20} strokeWidth={1.5} />
+        </button>
+
+        <button
+          type="button"
+          aria-label="Contact sheet"
+          aria-pressed={view === "contact-sheet"}
+          onClick={() => onViewChange("contact-sheet")}
+          className={`hover:text-ink cursor-pointer ${
+            view === "contact-sheet" ? "text-ink" : "text-muted"
+          }`}
+        >
+          <Grid3X3 size={20} strokeWidth={1.5} />
+        </button>
+      </div>
+    </div>
+  );
+}
