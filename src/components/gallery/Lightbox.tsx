@@ -64,7 +64,7 @@ export function Lightbox({
           onNext();
         }
       }}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none flex-col overflow-hidden border-0 bg-paper p-4 text-ink open:flex md:p-8"
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none flex-col overflow-hidden border-0 bg-paper p-4 text-ink open:flex sm:p-6 lg:p-8"
     >
       <header className="flex items-center justify-between gap-4 font-mono text-xs">
         <span>memos.jpg / [{photo.id}]</span>
@@ -84,17 +84,17 @@ export function Lightbox({
         </button>
       </header>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 py-4 md:gap-8">
+      <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-[minmax(0,1fr)_auto] items-center gap-2 py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:grid-rows-1 lg:gap-8">
         <button
           type="button"
           onClick={onPrevious}
           aria-label="Previous photograph"
-          className="cursor-pointer p-2"
+          className="cursor-pointer justify-self-start p-2"
         >
           <ChevronLeft size={24} strokeWidth={1.5} />
         </button>
 
-        <div className="relative h-full min-h-0 w-full">
+        <div className="relative order-first col-span-2 h-full min-h-0 w-full sm:order-none sm:col-span-1">
           <Image
             src={photo.src}
             alt={photo.alt}
@@ -108,7 +108,7 @@ export function Lightbox({
           type="button"
           onClick={onNext}
           aria-label="Next photograph"
-          className="cursor-pointer p-2"
+          className="cursor-pointer justify-self-end p-2"
         >
           <ChevronRight size={24} strokeWidth={1.5} />
         </button>
@@ -121,7 +121,7 @@ export function Lightbox({
           {metadata && <p className="text-muted">{metadata}</p>}
         </div>
 
-        <span className="hidden text-muted md:block">
+        <span className="hidden text-muted lg:block">
           ← → navigate / esc close
         </span>
       </footer>

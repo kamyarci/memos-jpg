@@ -1,7 +1,7 @@
 export function Footer() {
   return (
     <footer className="mt-6">
-      <div className="flex items-center justify-between px-6 py-4">
+      <div className="flex items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
         <span className="font-sans text-lg font-bold tracking-tight">
           memos.jpg
         </span>
@@ -12,7 +12,6 @@ export function Footer() {
       </div>
 
       <div className="relative overflow-hidden bg-[#181818] px-6 py-9 text-paper">
-        {/* Upper perforations */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-2 flex justify-center gap-4 overflow-hidden opacity-65"
@@ -25,8 +24,7 @@ export function Footer() {
           ))}
         </div>
 
-        {/* Editorial composition */}
-        <div className="@container mx-auto flex w-full max-w-[560px] flex-col">
+        <div className="@container mx-auto flex w-full max-w-xl flex-col">
           <span className="mb-3 font-mono text-xs">[end of roll]</span>
 
           <div className="flex flex-col">
@@ -44,7 +42,6 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Lower perforations */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center gap-4 overflow-hidden opacity-65"

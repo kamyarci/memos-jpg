@@ -11,6 +11,20 @@ interface EditorialGridProps {
   onPhotoSelect: (photo: Photo) => void;
 }
 
+type EditorialItem = Photo | "intro" | "note";
+
+function getColumns(items: EditorialItem[]) {
+  if (items.length === 1) return "minmax(0, 1fr)";
+
+  return items
+    .map((item) => {
+      const ratio = typeof item === "string" ? 0.95 : item.width / item.height;
+
+      return `minmax(0, ${ratio}fr)`;
+    })
+    .join(" ");
+}
+
 export function EditorialGrid({ photos, onPhotoSelect }: EditorialGridProps) {
   const photosById = new Map(photos.map((photo) => [photo.id, photo]));
 
@@ -41,36 +55,45 @@ export function EditorialGrid({ photos, onPhotoSelect }: EditorialGridProps) {
           })
           .filter((item) => item !== undefined);
 
-        const columns = items
-          .map((item) => {
-            const ratio =
-              typeof item === "string" ? 0.95 : item.width / item.height;
+        const pairs: EditorialItem[][] = [];
 
-            return `minmax(0, ${ratio}fr)`;
-          })
-          .join(" ");
+        for (let start = 0; start < items.length; start += 2) {
+          pairs.push(items.slice(start, start + 2));
+        }
 
         return (
           <div
             key={index}
-            className="grid grid-cols-1 gap-3 md:grid-cols-[var(--columns)]"
+            className="grid grid-cols-1 gap-3 lg:grid-cols-(--columns)"
             style={
               {
-                "--columns": columns,
+                "--columns": getColumns(items),
               } as CSSProperties
             }
           >
-            {items.map((item) =>
-              typeof item === "string" ? (
-                <EditorialText key={item} variant={item} />
-              ) : (
-                <PhotoFrame
-                  key={item.id}
-                  photo={item}
-                  onPhotoSelect={onPhotoSelect}
-                />
-              ),
-            )}
+            {pairs.map((pair, pairIndex) => (
+              <div
+                key={pairIndex}
+                className="grid grid-cols-1 gap-3 sm:grid-cols-(--pair-columns) lg:contents"
+                style={
+                  {
+                    "--pair-columns": getColumns(pair),
+                  } as CSSProperties
+                }
+              >
+                {pair.map((item) =>
+                  typeof item === "string" ? (
+                    <EditorialText key={item} variant={item} />
+                  ) : (
+                    <PhotoFrame
+                      key={item.id}
+                      photo={item}
+                      onPhotoSelect={onPhotoSelect}
+                    />
+                  ),
+                )}
+              </div>
+            ))}
           </div>
         );
       })}

@@ -48,24 +48,22 @@ export function HorizontalGallery({
   return (
     <section
       aria-label="Selected frames"
-      className="grid min-w-0 grid-cols-1 gap-4 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,4fr)]"
+      className="grid min-w-0 grid-cols-1 gap-4 py-4 lg:grid-cols-5"
     >
-      {/* Editorial navigation */}
-      <div className="@container order-2 flex min-w-0 flex-col justify-between gap-6 px-2 py-2 md:order-1">
+      <div className="order-2 flex min-w-0 flex-col justify-between gap-6 px-2 py-2 lg:order-1">
         <span className="font-mono text-xs">
           [{photos[0].id}—{photos.at(-1)?.id} / in sequence]
         </span>
 
-        <div className="flex flex-col gap-8">
-          {/* Rewind */}
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-1 lg:gap-8">
           <button
             type="button"
             onClick={() => scroll(-1)}
             aria-label="Previous photograph"
-            className="group flex w-full cursor-pointer flex-col text-left hover:opacity-60"
+            className="group flex w-full max-w-56 cursor-pointer flex-col text-left hover:opacity-60 lg:max-w-none"
           >
             <div className="flex w-full items-center gap-3">
-              <span className="font-sans text-[clamp(3rem,36cqw,8rem)] leading-[0.85] font-bold tracking-[-0.07em]">
+              <span className="font-sans text-5xl leading-[0.85] font-bold tracking-[-0.07em] lg:text-6xl xl:text-7xl 2xl:text-8xl">
                 RE
               </span>
 
@@ -83,19 +81,18 @@ export function HorizontalGallery({
               </svg>
             </div>
 
-            <span className="self-end font-serif text-[clamp(3rem,35cqw,8rem)] leading-[0.85] italic">
+            <span className="self-end font-serif text-5xl leading-[0.85] italic lg:text-6xl xl:text-7xl 2xl:text-8xl">
               wind.
             </span>
           </button>
 
-          {/* Advance */}
           <button
             type="button"
             onClick={() => scroll(1)}
             aria-label="Next photograph"
-            className="group flex w-full cursor-pointer flex-col text-left hover:opacity-60"
+            className="group flex w-full max-w-56 cursor-pointer flex-col justify-self-end text-left hover:opacity-60 lg:max-w-none"
           >
-            <span className="font-serif text-[clamp(2.5rem,30cqw,7rem)] leading-none italic">
+            <span className="font-serif text-4xl leading-none italic lg:text-5xl xl:text-6xl 2xl:text-7xl">
               advance
             </span>
 
@@ -119,10 +116,9 @@ export function HorizontalGallery({
         </span>
       </div>
 
-      {/* Photographs */}
       <div
         ref={containerRef}
-        className="relative order-1 flex min-w-0 [scrollbar-width:none] gap-3 overflow-x-auto [--frame-height:clamp(160px,30vw,420px)] md:order-2 [&::-webkit-scrollbar]:hidden"
+        className="relative order-1 flex min-w-0 [scrollbar-width:none] gap-3 overflow-x-auto [--frame-height:--spacing(48)] sm:[--frame-height:--spacing(64)] lg:order-2 lg:col-span-4 lg:[--frame-height:--spacing(80)] xl:[--frame-height:--spacing(96)] 2xl:[--frame-height:--spacing(104)] [&::-webkit-scrollbar]:hidden"
       >
         {photos.map((photo) => (
           <div

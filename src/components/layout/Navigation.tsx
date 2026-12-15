@@ -11,7 +11,7 @@ export function Navigation() {
   return (
     <nav
       aria-label="Main navigation"
-      className="flex items-center gap-5 font-mono text-xs md:gap-8"
+      className="flex items-center gap-5 font-mono text-xs lg:gap-8"
     >
       {navigation.map(({ label, href }) => {
         const isActive = pathname === href;
