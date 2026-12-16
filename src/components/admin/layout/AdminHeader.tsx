@@ -19,7 +19,7 @@ export function AdminHeader() {
   return (
     <header className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-6 px-6 py-7 md:grid-cols-[1fr_auto_1fr]">
       <Link
-        href="/admin"
+        href="/admin/photos"
         className="justify-self-start font-sans text-3xl font-bold tracking-tight"
       >
         memos.jpg

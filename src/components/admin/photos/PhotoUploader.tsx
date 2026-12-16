@@ -8,16 +8,23 @@ import {
   type DragEvent,
   type SubmitEvent,
 } from "react";
+import { flushSync } from "react-dom";
 
-import {
-  UploadItem,
-  type UploadEntry,
-} from "@/components/admin/photos/UploadItem";
+import { UploadDetails } from "@/components/admin/photos/UploadDetails";
+import { UploadSheet } from "@/components/admin/photos/UploadSheet";
 import { acceptedImageTypes, maxUploadBytes } from "@/data/upload-rules";
 import { formatBytes } from "@/lib/format";
 import { completeUpload, sendFile, UploadError } from "@/lib/uploads/client";
+import {
+  getOverallProgress,
+  isEditable,
+  type UploadEntry,
+} from "@/lib/uploads/entry";
 
 const simultaneousUploads = 2;
+const sidePanelQuery = "(min-width: 64rem)";
+
+const formatCount = (count: number) => String(count).padStart(2, "0");
 
 function getFileProblem(file: File) {
   if (!acceptedImageTypes.some((type) => type === file.type)) {
@@ -50,12 +57,23 @@ export function PhotoUploader() {
   const [refused, setRefused] = useState<string[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [selectedKey, setSelectedKey] = useState("");
   const previewUrls = useRef(new Set<string>());
+  const detailsRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const urls = previewUrls.current;
 
     return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
+
+  useEffect(() => {
+    const sidePanel = window.matchMedia(sidePanelQuery);
+    const closeDetails = () => detailsRef.current?.close();
+
+    sidePanel.addEventListener("change", closeDetails);
+
+    return () => sidePanel.removeEventListener("change", closeDetails);
   }, []);
 
   function addFiles(files: File[]) {
@@ -94,7 +112,34 @@ export function PhotoUploader() {
     );
   }
 
+  function openDetails(entry: UploadEntry) {
+    flushSync(() => setSelectedKey(entry.key));
+
+    const details = detailsRef.current;
+
+    if (
+      details &&
+      !details.open &&
+      !window.matchMedia(sidePanelQuery).matches
+    ) {
+      details.showModal();
+    }
+  }
+
+  function navigate(direction: number) {
+    const index = entries.indexOf(selected) + direction;
+
+    setSelectedKey(entries[(index + entries.length) % entries.length].key);
+  }
+
   function removeEntry({ key, previewUrl }: UploadEntry) {
+    if (key === selected.key) {
+      const index = entries.indexOf(selected);
+
+      setSelectedKey((entries[index + 1] ?? entries[index - 1])?.key ?? "");
+      detailsRef.current?.close();
+    }
+
     URL.revokeObjectURL(previewUrl);
     previewUrls.current.delete(previewUrl);
     setEntries((current) => current.filter((entry) => entry.key !== key));
@@ -141,6 +186,7 @@ export function PhotoUploader() {
       details: getDetails(form, `${entry.key}.`),
     }));
 
+    detailsRef.current?.close();
     setIsSaving(true);
     queue.forEach(({ entry }) =>
       updateEntry(entry.key, { status: "waiting", error: undefined }),
@@ -158,114 +204,206 @@ export function PhotoUploader() {
   }
 
   function handleDrag(event: DragEvent) {
+    if (!event.dataTransfer.types.includes("Files")) return;
+
     event.preventDefault();
     setIsDragging(true);
   }
 
-  const pending = entries.filter(
-    ({ status }) => status === "ready" || status === "failed",
-  );
+  function handleDragLeave(event: DragEvent) {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      setIsDragging(false);
+    }
+  }
+
+  function handleDrop(event: DragEvent) {
+    if (!event.dataTransfer.types.includes("Files")) return;
+
+    event.preventDefault();
+    setIsDragging(false);
+    addFiles(Array.from(event.dataTransfer.files));
+  }
+
+  const isEmpty = entries.length === 0;
+  const selected = entries.find(({ key }) => key === selectedKey) ?? entries[0];
+  const pending = entries.filter(isEditable);
+  const failedCount = entries.filter(
+    ({ status }) => status === "failed",
+  ).length;
   const savedCount = entries.filter(({ status }) => status === "saved").length;
 
+  const saveButton = (isSaving || pending.length > 0) && (
+    <button
+      type="submit"
+      disabled={isSaving}
+      className="w-full cursor-pointer bg-ink px-5 py-3 font-mono text-sm text-white hover:bg-ink/85 disabled:cursor-wait disabled:opacity-50 sm:w-auto"
+    >
+      {isSaving
+        ? "saving..."
+        : `save ${pending.length} as ${
+            pending.length === 1 ? "draft" : "drafts"
+          } →`}
+    </button>
+  );
+
   return (
-    <form onSubmit={handleSubmit}>
-      <label
+    <main
+      className={
+        isEmpty
+          ? "mx-auto w-full max-w-[480px] px-6 pt-12 pb-16 sm:pt-20"
+          : "h-[calc(100dvh-8.5rem)] min-h-96 px-6 pb-5 md:h-[calc(100dvh-5.75rem)]"
+      }
+    >
+      <form
+        onSubmit={handleSubmit}
         onDragEnter={handleDrag}
         onDragOver={handleDrag}
-        onDragLeave={() => setIsDragging(false)}
-        onDrop={(event) => {
-          event.preventDefault();
-          setIsDragging(false);
-          addFiles(Array.from(event.dataTransfer.files));
-        }}
-        className="group flex cursor-pointer flex-col gap-3"
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        className={isEmpty ? "" : "flex h-full flex-col"}
       >
-        <span
-          className={`flex w-full items-center justify-center gap-3 px-4 py-3 font-mono text-sm group-focus-within:outline-2 group-focus-within:outline-offset-2 group-focus-within:outline-ink ${
-            isDragging
-              ? "bg-ink/70 text-paper"
-              : entries.length > 0
-                ? "border border-ink/25 text-ink hover:border-ink"
-                : "bg-ink text-paper hover:bg-ink/85"
-          }`}
+        <div
+          className={
+            isEmpty
+              ? ""
+              : "flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-3 pb-5"
+          }
         >
-          <span aria-hidden="true">+</span>
+          <h1
+            className={`font-sans font-bold tracking-[-0.06em] ${
+              isEmpty ? "mb-8 text-4xl" : "text-2xl"
+            }`}
+          >
+            Upload photographs
+          </h1>
 
-          {isDragging
-            ? "drop photographs"
-            : entries.length > 0
-              ? "choose more photographs"
-              : "choose photographs"}
-        </span>
+          <label className="group flex cursor-pointer flex-col gap-3">
+            <span
+              className={`flex items-center justify-center gap-3 font-mono group-focus-within:outline-2 group-focus-within:outline-offset-2 group-focus-within:outline-ink ${
+                isEmpty ? "px-4 py-3 text-sm" : "px-4 py-2 text-xs"
+              } ${
+                isDragging
+                  ? "bg-ink/70 text-white"
+                  : isEmpty
+                    ? "bg-ink text-white hover:bg-ink/85"
+                    : "border border-ink/25 hover:border-ink"
+              }`}
+            >
+              <span aria-hidden="true">+</span>
 
-        <div className="space-y-1 text-center font-mono text-xs text-muted">
-          <p>or drag and drop files</p>
+              {isDragging
+                ? "drop photographs"
+                : isEmpty
+                  ? "choose photographs"
+                  : "add photographs"}
+            </span>
 
-          <p>JPEG, PNG, WebP / up to {formatBytes(maxUploadBytes)}</p>
-        </div>
-
-        <input
-          type="file"
-          multiple
-          aria-label="Choose photographs"
-          accept={acceptedImageTypes.join(",")}
-          onChange={(event) => {
-            addFiles(Array.from(event.target.files ?? []));
-            event.target.value = "";
-          }}
-          className="sr-only"
-        />
-      </label>
-
-      {refused.length > 0 && (
-        <ul
-          role="alert"
-          className="mt-5 space-y-1 font-mono text-xs text-red-700"
-        >
-          {refused.map((message, index) => (
-            <li key={index}>{message}</li>
-          ))}
-        </ul>
-      )}
-
-      {entries.length > 0 && (
-        <ul className="mt-8">
-          {entries.map((entry) => (
-            <UploadItem
-              key={entry.key}
-              entry={entry}
-              onRemove={() => removeEntry(entry)}
+            <input
+              type="file"
+              multiple
+              aria-label="Choose photographs"
+              accept={acceptedImageTypes.join(",")}
+              onChange={(event) => {
+                addFiles(Array.from(event.target.files ?? []));
+                event.target.value = "";
+              }}
+              className="sr-only"
             />
-          ))}
-        </ul>
-      )}
 
-      {(isSaving || pending.length > 0 || savedCount > 0) && (
-        <div className="mt-6 flex flex-col gap-4 font-mono text-xs">
-          {(isSaving || pending.length > 0) && (
-            <button
-              type="submit"
-              disabled={isSaving}
-              className="w-full cursor-pointer bg-ink px-4 py-3 text-sm text-paper hover:bg-ink/85 disabled:cursor-wait disabled:opacity-50"
-            >
-              {isSaving
-                ? "saving..."
-                : `save ${pending.length} as ${
-                    pending.length === 1 ? "draft" : "drafts"
-                  } →`}
-            </button>
-          )}
+            {isEmpty && (
+              <span className="space-y-1 text-center font-mono text-xs text-muted">
+                <span className="block">or drag and drop files</span>
 
-          {savedCount > 0 && !isSaving && (
-            <Link
-              href="/admin/photos"
-              className="w-fit text-muted hover:text-ink"
-            >
-              view photographs →
-            </Link>
-          )}
+                <span className="block">
+                  JPEG, PNG, WebP / up to {formatBytes(maxUploadBytes)}
+                </span>
+              </span>
+            )}
+          </label>
         </div>
+
+        {refused.length > 0 && (
+          <ul
+            role="alert"
+            className={`space-y-1 font-mono text-xs text-red-700 ${
+              isEmpty ? "mt-5" : "max-h-20 shrink-0 overflow-y-auto pb-4"
+            }`}
+          >
+            {refused.map((message, index) => (
+              <li key={index}>{message}</li>
+            ))}
+          </ul>
+        )}
+
+        {selected && (
+          <>
+            <div className="-mx-1.5 flex min-h-0 flex-1 lg:mr-0 lg:gap-10">
+              <UploadSheet
+                entries={entries}
+                selectedKey={selected.key}
+                onSelect={openDetails}
+                onRemove={removeEntry}
+              />
+
+              <UploadDetails
+                ref={detailsRef}
+                entries={entries}
+                selected={selected}
+                action={saveButton}
+                onClose={() => detailsRef.current?.close()}
+                onNavigate={navigate}
+                onRemove={removeEntry}
+                onInvalid={openDetails}
+              />
+            </div>
+
+            <div className="flex shrink-0 flex-col gap-x-8 gap-y-3 border-t border-ink/25 pt-4 font-mono text-xs sm:min-h-16 sm:flex-row sm:items-center">
+              <p role="status">
+                {isSaving || savedCount > 0
+                  ? `${formatCount(savedCount)} / ${formatCount(entries.length)} saved`
+                  : `${formatCount(entries.length)} selected`}
+
+                {failedCount > 0 && (
+                  <span className="text-red-700">
+                    {" / "}
+                    {formatCount(failedCount)} not saved
+                  </span>
+                )}
+              </p>
+
+              <div className="flex-1">
+                {(isSaving || savedCount > 0) && (
+                  <progress
+                    value={getOverallProgress(entries)}
+                    aria-label="Overall progress"
+                    className="block h-1 w-full appearance-none bg-ink/15 [&::-moz-progress-bar]:bg-ink [&::-webkit-progress-bar]:bg-ink/15 [&::-webkit-progress-value]:bg-ink"
+                  />
+                )}
+              </div>
+
+              {savedCount > 0 && !isSaving && (
+                <Link
+                  href="/admin/photos"
+                  className="w-fit text-muted hover:text-ink"
+                >
+                  view photographs →
+                </Link>
+              )}
+
+              {saveButton}
+            </div>
+          </>
+        )}
+      </form>
+
+      {isEmpty && (
+        <Link
+          href="/admin/photos"
+          className="mt-8 block w-fit font-mono text-xs text-muted hover:text-ink"
+        >
+          ← back to photographs
+        </Link>
       )}
-    </form>
+    </main>
   );
 }

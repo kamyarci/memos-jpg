@@ -135,3 +135,20 @@ export async function updatePhotoById(
 
   return data && toPhoto(data);
 }
+
+export async function deletePhotoById(id: string): Promise<boolean> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("photos")
+    .delete()
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Unable to delete photo.", { cause: error });
+  }
+
+  return data !== null;
+}

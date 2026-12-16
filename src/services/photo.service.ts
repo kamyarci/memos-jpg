@@ -1,6 +1,7 @@
 import "server-only";
 
 import {
+  deletePhotoById,
   findPhotoById,
   findPhotos,
   updatePhotoById,
@@ -9,6 +10,8 @@ import { photoIdSchema } from "@/schemas/photo.schema";
 import {
   copyPhotoToPublic,
   createPreviewUrl,
+  deletePhotoFile,
+  deleteUpload,
   removePhotoFromPublic,
 } from "@/services/storage.service";
 import type { AdminPhoto, ArchivePhoto, PhotoDetails } from "@/types/photo";
@@ -63,6 +66,21 @@ export async function setPhotoPublished(id: string, isPublished: boolean) {
   if (!photo) return null;
 
   return isPublished ? publish(photo) : unpublish(photo);
+}
+
+export async function deletePhoto(id: string) {
+  const photo = await findPhotoById(id);
+
+  if (!photo) return;
+
+  if (photo.isPublished) await unpublish(photo);
+  else await removePhotoFromPublic(photo.storageKey);
+
+  await Promise.all([deletePhotoFile(photo.storageKey), deleteUpload(id)]);
+
+  if (!(await deletePhotoById(id)) && (await findPhotoById(id))) {
+    throw new Error("The photo row was not deleted.");
+  }
 }
 
 async function publish(photo: ArchivePhoto) {

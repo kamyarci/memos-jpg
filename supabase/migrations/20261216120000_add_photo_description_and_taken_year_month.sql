@@ -1,6 +1,3 @@
--- Adds optional description, taken_year and taken_month to public.photos.
--- Existing columns, data and RLS policies are left as they are.
-
 begin;
 
 alter table public.photos
@@ -12,7 +9,6 @@ alter table public.photos
   add constraint photos_taken_month_requires_year_check
     check (taken_month is null or taken_year is not null);
 
--- Carry over whatever was already recorded in taken_at.
 update public.photos
 set
   taken_year = extract(year from taken_at)::smallint,

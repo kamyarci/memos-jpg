@@ -16,7 +16,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="min-h-dvh bg-white text-ink">
+    <div className="min-h-dvh bg-white font-(family-name:--font-space-grotesk) text-ink">
       <div className="mx-auto w-full max-w-[1240px]">
         <AdminHeader />
 

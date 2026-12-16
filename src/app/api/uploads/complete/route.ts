@@ -1,11 +1,11 @@
 import { completeUploadSchema } from "@/schemas/upload.schema";
-import { getAdmin } from "@/services/auth.service";
+import { verifyAdmin } from "@/services/auth.service";
 import { completeUpload, UploadRejectedError } from "@/services/upload.service";
 
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
-  if (!(await getAdmin())) {
+  if (!(await verifyAdmin())) {
     return Response.json({ error: "Please sign in again." }, { status: 401 });
   }
 

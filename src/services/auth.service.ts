@@ -8,6 +8,19 @@ import { createClient } from "@/lib/supabase/server";
 export const getAdmin = cache(async () => {
   const supabase = await createClient();
 
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+
+  if (error || !claims?.sub || claims.sub !== process.env.ADMIN_USER_ID) {
+    return null;
+  }
+
+  return claims;
+});
+
+export async function verifyAdmin() {
+  const supabase = await createClient();
+
   const {
     data: { user },
     error,
@@ -18,9 +31,8 @@ export const getAdmin = cache(async () => {
   }
 
   return user;
-});
+}
 
-/** Call it in every admin page and action: a layout does not protect them. */
 export async function requireAdmin() {
   const admin = await getAdmin();
 

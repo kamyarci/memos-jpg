@@ -47,7 +47,7 @@ export async function login(
     };
   }
 
-  redirect("/admin");
+  redirect("/admin/photos");
 }
 
 export async function logout() {

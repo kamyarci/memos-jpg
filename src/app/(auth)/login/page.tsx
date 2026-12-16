@@ -17,7 +17,7 @@ export default async function LoginPage() {
   const admin = await getAdmin();
 
   if (admin) {
-    redirect("/admin");
+    redirect("/admin/photos");
   }
 
   return (

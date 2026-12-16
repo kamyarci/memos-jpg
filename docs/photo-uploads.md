@@ -31,6 +31,10 @@
 | Erro ao publicar                   | A cópia pública é apagada                                   |
 | Erro ao despublicar                | A foto continua marcada como publicada, para tentar de novo |
 
+## Exclusão
+
+A ação do admin apaga, nesta ordem: a cópia pública, o WebP e o original temporário, e por último o registro no banco. Apagar um arquivo que já não existe não é erro no R2, então, se qualquer etapa falhar, a foto continua na grade e basta tentar de novo.
+
 ## Configuração do bucket privado
 
 CORS (troque ou acrescente a origem de produção no deploy):

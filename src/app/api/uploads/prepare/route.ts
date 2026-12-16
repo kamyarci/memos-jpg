@@ -1,9 +1,9 @@
 import { prepareUploadSchema } from "@/schemas/upload.schema";
-import { getAdmin } from "@/services/auth.service";
+import { verifyAdmin } from "@/services/auth.service";
 import { prepareUpload } from "@/services/upload.service";
 
 export async function POST(request: Request) {
-  if (!(await getAdmin())) {
+  if (!(await verifyAdmin())) {
     return Response.json({ error: "Please sign in again." }, { status: 401 });
   }
 

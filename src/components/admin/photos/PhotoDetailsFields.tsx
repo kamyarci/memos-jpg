@@ -42,7 +42,7 @@ export function PhotoDetailsFields({ namePrefix }: PhotoDetailsFieldsProps) {
   const altHintId = useId();
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-2 gap-3">
       <label className="flex flex-col gap-1">
         month
         <select
@@ -61,7 +61,7 @@ export function PhotoDetailsFields({ namePrefix }: PhotoDetailsFieldsProps) {
       </label>
 
       <TextField
-        label={month ? "year (needed with a month)" : "year"}
+        label={month ? "year (required)" : "year"}
         name={`${namePrefix}takenYear`}
         type="number"
         min={1826}
@@ -72,13 +72,15 @@ export function PhotoDetailsFields({ namePrefix }: PhotoDetailsFieldsProps) {
       <TextField label="camera" name={`${namePrefix}camera`} maxLength={120} />
       <TextField label="film" name={`${namePrefix}film`} maxLength={120} />
 
-      <TextField
-        label="location"
-        name={`${namePrefix}location`}
-        maxLength={200}
-      />
+      <div className="col-span-2">
+        <TextField
+          label="location"
+          name={`${namePrefix}location`}
+          maxLength={200}
+        />
+      </div>
 
-      <div className="flex flex-col gap-1">
+      <div className="col-span-2 flex flex-col gap-1">
         <TextField
           label="alternative text"
           name={`${namePrefix}alt`}
@@ -90,7 +92,7 @@ export function PhotoDetailsFields({ namePrefix }: PhotoDetailsFieldsProps) {
         </span>
       </div>
 
-      <label className="flex flex-col gap-1 sm:col-span-2">
+      <label className="col-span-2 flex flex-col gap-1">
         description
         <textarea
           name={`${namePrefix}description`}

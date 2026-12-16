@@ -10,7 +10,28 @@ export default async function PhotosPage() {
 
   const photos = await getArchivePhotos();
 
+  if (photos.length === 0) {
+    return (
+      <main className="flex min-h-[65dvh] items-center justify-center px-6">
+        <div className="w-full max-w-[360px]">
+          <h1 className="font-sans text-4xl font-bold tracking-[-0.06em]">
+            No photographs yet.
+          </h1>
+
+          <Link
+            href="/admin/photos/new"
+            className="mt-8 flex w-full items-center justify-center gap-3 bg-ink px-4 py-3 font-mono text-sm text-white hover:opacity-80"
+          >
+            <Plus size={17} strokeWidth={1.5} />
+            add photographs
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
   const published = photos.filter((photo) => photo.isPublished).length;
+
   const drafts = photos.length - published;
 
   return (
@@ -26,20 +47,14 @@ export default async function PhotosPage() {
 
         <Link
           href="/admin/photos/new"
-          className="inline-flex items-center gap-3 bg-ink px-5 py-3 text-sm text-white hover:opacity-80"
+          className="inline-flex items-center gap-3 bg-ink px-5 py-3 font-mono text-xs text-white hover:opacity-80"
         >
           <Plus size={17} strokeWidth={1.5} />
-          Add photographs
+          add photographs
         </Link>
       </header>
 
-      {photos.length > 0 ? (
-        <PhotoGrid photos={photos} />
-      ) : (
-        <p className="py-16 font-serif text-3xl text-muted italic">
-          No photographs yet.
-        </p>
-      )}
+      <PhotoGrid photos={photos} />
     </main>
   );
 }
