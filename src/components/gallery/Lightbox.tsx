@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
 import type { Photo } from "@/types/photo";
@@ -13,6 +13,9 @@ interface LightboxProps {
   onClose: () => void;
   onPrevious: () => void;
   onNext: () => void;
+  label?: string;
+  details?: string;
+  children?: ReactNode;
 }
 
 export function Lightbox({
@@ -22,6 +25,9 @@ export function Lightbox({
   onClose,
   onPrevious,
   onNext,
+  label = photo.id,
+  details,
+  children,
 }: LightboxProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -67,7 +73,7 @@ export function Lightbox({
       className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none flex-col overflow-hidden border-0 bg-paper p-4 text-ink open:flex sm:p-6 lg:p-8"
     >
       <header className="flex items-center justify-between gap-4 font-mono text-xs">
-        <span>memos.jpg / [{photo.id}]</span>
+        <span>memos.jpg / [{label}]</span>
 
         <span aria-live="polite">
           {String(index + 1).padStart(2, "0")} /{" "}
@@ -95,13 +101,15 @@ export function Lightbox({
         </button>
 
         <div className="relative order-first col-span-2 h-full min-h-0 w-full sm:order-none sm:col-span-1">
-          <Image
-            src={photo.src}
-            alt={photo.alt}
-            fill
-            sizes="100vw"
-            className="object-contain"
-          />
+          {children ?? (
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              fill
+              sizes="100vw"
+              className="object-contain"
+            />
+          )}
         </div>
 
         <button
@@ -116,7 +124,9 @@ export function Lightbox({
 
       <footer className="flex flex-wrap items-end justify-between gap-4 font-mono text-xs">
         <div className="space-y-2">
-          <p>[{photo.id}]</p>
+          <p>[{label}]</p>
+
+          {details && <p className="text-muted">{details}</p>}
 
           {metadata && <p className="text-muted">{metadata}</p>}
         </div>

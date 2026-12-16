@@ -1,0 +1,136 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { X } from "lucide-react";
+
+import { ZoomableImage } from "@/components/admin/photos/ZoomableImage";
+import { formatBytes } from "@/lib/format";
+import type { AdminPhoto } from "@/types/photo";
+
+interface AdminLightboxProps {
+  photo: AdminPhoto;
+  index: number;
+  total: number;
+  onClose: () => void;
+  onPrevious: () => void;
+  onNext: () => void;
+}
+
+export function AdminLightbox({
+  photo,
+  index,
+  total,
+  onClose,
+  onPrevious,
+  onNext,
+}: AdminLightboxProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  const status = photo.isPublished ? "published" : "draft";
+
+  const metadata = [photo.location, photo.camera, photo.film, photo.year]
+    .filter(Boolean)
+    .join(" / ");
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+
+    if (!dialog) return;
+
+    dialog.showModal();
+
+    const previousOverflow = document.body.style.overflow;
+
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-label="Photograph viewer"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onKeyDown={(event) => {
+        if (total <= 1) return;
+
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          onPrevious();
+        }
+
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+          onNext();
+        }
+      }}
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-white p-4 text-ink sm:p-8"
+    >
+      <ZoomableImage
+        photo={photo}
+        header={
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-baseline gap-4">
+              <span className="text-xl font-medium tracking-tight">
+                memos.jpg
+              </span>
+
+              <span aria-live="polite" className="font-mono text-xs text-muted">
+                [{String(index + 1).padStart(2, "0")} /{" "}
+                {String(total).padStart(2, "0")}]
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close photograph"
+              className="cursor-pointer p-2 hover:opacity-50"
+            >
+              <X size={24} strokeWidth={1.5} />
+            </button>
+          </div>
+        }
+        caption={
+          <div className="min-w-0 space-y-1 font-mono text-xs">
+            <p>
+              {photo.width} × {photo.height} / {photo.format} /{" "}
+              {formatBytes(photo.sizeBytes)}
+            </p>
+
+            <p className="text-muted">
+              [{status}]{metadata && ` / ${metadata}`}
+            </p>
+          </div>
+        }
+        navigation={
+          total > 1 ? (
+            <nav className="flex justify-between">
+              <button
+                type="button"
+                onClick={onPrevious}
+                className="cursor-pointer font-serif text-2xl italic hover:opacity-50"
+              >
+                ← rewind
+              </button>
+
+              <button
+                type="button"
+                onClick={onNext}
+                className="cursor-pointer font-serif text-2xl italic hover:opacity-50"
+              >
+                advance →
+              </button>
+            </nav>
+          ) : null
+        }
+      />
+    </dialog>
+  );
+}

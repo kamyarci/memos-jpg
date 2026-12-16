@@ -178,22 +178,36 @@ export function PhotoUploader() {
           setIsDragging(false);
           addFiles(Array.from(event.dataTransfer.files));
         }}
-        className={`flex cursor-pointer flex-col items-center justify-center gap-3 border border-dashed px-6 py-16 text-center focus-within:border-ink hover:border-ink ${
-          isDragging ? "border-ink bg-ink/5" : "border-ink/40"
-        }`}
+        className="group flex cursor-pointer flex-col gap-3"
       >
-        <span className="font-serif text-4xl italic">
-          {isDragging ? "let go." : "drop photographs here."}
+        <span
+          className={`flex w-full items-center justify-center gap-3 px-4 py-3 font-mono text-sm group-focus-within:outline-2 group-focus-within:outline-offset-2 group-focus-within:outline-ink ${
+            isDragging
+              ? "bg-ink/70 text-paper"
+              : entries.length > 0
+                ? "border border-ink/25 text-ink hover:border-ink"
+                : "bg-ink text-paper hover:bg-ink/85"
+          }`}
+        >
+          <span aria-hidden="true">+</span>
+
+          {isDragging
+            ? "drop photographs"
+            : entries.length > 0
+              ? "choose more photographs"
+              : "choose photographs"}
         </span>
 
-        <span className="font-mono text-xs text-muted">
-          or choose files / JPEG, PNG, WebP / up to{" "}
-          {formatBytes(maxUploadBytes)}
-        </span>
+        <div className="space-y-1 text-center font-mono text-xs text-muted">
+          <p>or drag and drop files</p>
+
+          <p>JPEG, PNG, WebP / up to {formatBytes(maxUploadBytes)}</p>
+        </div>
 
         <input
           type="file"
           multiple
+          aria-label="Choose photographs"
           accept={acceptedImageTypes.join(",")}
           onChange={(event) => {
             addFiles(Array.from(event.target.files ?? []));
@@ -204,7 +218,10 @@ export function PhotoUploader() {
       </label>
 
       {refused.length > 0 && (
-        <ul role="alert" className="mt-4 font-mono text-xs text-red-700">
+        <ul
+          role="alert"
+          className="mt-5 space-y-1 font-mono text-xs text-red-700"
+        >
           {refused.map((message, index) => (
             <li key={index}>{message}</li>
           ))}
@@ -223,25 +240,32 @@ export function PhotoUploader() {
         </ul>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-6 font-mono text-xs">
-        {(isSaving || pending.length > 0) && (
-          <button
-            type="submit"
-            disabled={isSaving}
-            className="cursor-pointer bg-ink px-4 py-3 text-sm text-paper hover:bg-ink/85 disabled:cursor-wait disabled:opacity-50"
-          >
-            {isSaving
-              ? "saving..."
-              : `save ${pending.length} as ${pending.length === 1 ? "draft" : "drafts"} →`}
-          </button>
-        )}
+      {(isSaving || pending.length > 0 || savedCount > 0) && (
+        <div className="mt-6 flex flex-col gap-4 font-mono text-xs">
+          {(isSaving || pending.length > 0) && (
+            <button
+              type="submit"
+              disabled={isSaving}
+              className="w-full cursor-pointer bg-ink px-4 py-3 text-sm text-paper hover:bg-ink/85 disabled:cursor-wait disabled:opacity-50"
+            >
+              {isSaving
+                ? "saving..."
+                : `save ${pending.length} as ${
+                    pending.length === 1 ? "draft" : "drafts"
+                  } →`}
+            </button>
+          )}
 
-        {savedCount > 0 && !isSaving && (
-          <Link href="/admin/photos" className="hover:underline">
-            view photographs →
-          </Link>
-        )}
-      </div>
+          {savedCount > 0 && !isSaving && (
+            <Link
+              href="/admin/photos"
+              className="w-fit text-muted hover:text-ink"
+            >
+              view photographs →
+            </Link>
+          )}
+        </div>
+      )}
     </form>
   );
 }

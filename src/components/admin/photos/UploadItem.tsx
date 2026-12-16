@@ -34,82 +34,87 @@ const statusLabels: Record<UploadEntry["status"], string> = {
 
 export function UploadItem({ entry, onRemove }: UploadItemProps) {
   const { file, status, progress, result } = entry;
+
   const percent = Math.round(progress * 100);
   const isEditable = status === "ready" || status === "failed";
 
   return (
-    <li className="grid gap-4 border-t border-ink/25 py-5 font-mono text-xs sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
-      <Image
-        src={entry.previewUrl}
-        alt={`Preview of ${file.name}`}
-        width={400}
-        height={300}
-        unoptimized
-        className="h-auto max-h-64 w-full object-contain object-left-top"
-      />
+    <li className="space-y-5 border-t border-ink/25 py-6 font-mono text-xs">
+      <div className="grid grid-cols-[8rem_minmax(0,1fr)] items-start gap-4 sm:grid-cols-[10rem_minmax(0,1fr)]">
+        <Image
+          src={entry.previewUrl}
+          alt={`Preview of ${file.name}`}
+          width={400}
+          height={300}
+          unoptimized
+          className="h-auto max-h-36 w-full object-contain object-left-top"
+        />
 
-      <div className="min-w-0">
-        <div className="flex items-start justify-between gap-4">
-          <p className="min-w-0 break-words">{file.name}</p>
+        <div className="min-w-0">
+          <div className="flex items-start justify-between gap-3">
+            <p className="min-w-0 break-words">{file.name}</p>
 
-          {isEditable && (
-            <button
-              type="button"
-              onClick={onRemove}
-              aria-label={`Remove ${file.name}`}
-              className="-m-2 shrink-0 cursor-pointer p-2 hover:opacity-50"
-            >
-              <X size={16} strokeWidth={1.5} />
-            </button>
+            {isEditable && (
+              <button
+                type="button"
+                onClick={onRemove}
+                aria-label={`Remove ${file.name}`}
+                className="-m-2 shrink-0 cursor-pointer p-2 hover:opacity-50"
+              >
+                <X size={16} strokeWidth={1.5} />
+              </button>
+            )}
+          </div>
+
+          <p className="mt-2 text-muted">
+            {formatBytes(file.size)}
+
+            {result &&
+              ` → ${formatBytes(result.sizeBytes)} / ${result.width} × ${result.height}`}
+          </p>
+
+          <p className="mt-3" role="status">
+            [{statusLabels[status]}]
+          </p>
+
+          {status === "sending" && (
+            <div className="mt-3 flex items-center gap-3">
+              <progress
+                value={percent}
+                max={100}
+                aria-label={`Sending ${file.name}`}
+                className="h-1 w-full appearance-none bg-ink/15 [&::-moz-progress-bar]:bg-ink [&::-webkit-progress-bar]:bg-ink/15 [&::-webkit-progress-value]:bg-ink"
+              />
+
+              <span className="w-10 shrink-0 text-right">{percent}%</span>
+            </div>
+          )}
+
+          {entry.error && (
+            <p role="alert" className="mt-2 text-red-700">
+              {entry.error}
+            </p>
           )}
         </div>
-
-        <p className="mt-1 text-muted">
-          {formatBytes(file.size)}
-          {result &&
-            ` → ${formatBytes(result.sizeBytes)} / ${result.width} × ${result.height}`}
-        </p>
-
-        <p className="mt-3" role="status">
-          [{statusLabels[status]}]
-        </p>
-
-        {status === "sending" && (
-          <div className="mt-2 flex items-center gap-3">
-            <progress
-              value={percent}
-              max={100}
-              aria-label={`Sending ${file.name}`}
-              className="h-1 w-full appearance-none bg-ink/15 [&::-moz-progress-bar]:bg-ink [&::-webkit-progress-bar]:bg-ink/15 [&::-webkit-progress-value]:bg-ink"
-            />
-            <span className="w-10 shrink-0 text-right">{percent}%</span>
-          </div>
-        )}
-
-        {entry.error && (
-          <p role="alert" className="mt-2 text-red-700">
-            {entry.error}
-          </p>
-        )}
-
-        {status !== "saved" && (
-          <details className="mt-4">
-            <summary className="w-fit cursor-pointer text-muted hover:text-ink">
-              details (optional)
-            </summary>
-
-            <fieldset
-              disabled={!isEditable}
-              onInvalidCapture={(event) => {
-                event.currentTarget.closest("details")!.open = true;
-              }}
-              className="mt-4 disabled:opacity-50"
-            >
-              <PhotoDetailsFields namePrefix={`${entry.key}.`} />
-            </fieldset>
-          </details>
-        )}
       </div>
+
+      {status !== "saved" && (
+        <details className="w-full">
+          <summary className="w-fit cursor-pointer text-muted hover:text-ink">
+            details (optional)
+          </summary>
+
+          <fieldset
+            disabled={!isEditable}
+            onInvalidCapture={(event) => {
+              event.currentTarget.closest("details")!.open = true;
+            }}
+            className="mt-5 min-w-0 disabled:opacity-50"
+          >
+            <PhotoDetailsFields namePrefix={`${entry.key}.`} />
+          </fieldset>
+        </details>
+      )}
     </li>
   );
 }

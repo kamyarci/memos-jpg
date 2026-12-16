@@ -21,7 +21,6 @@ export interface PhotoDetails {
   takenMonth: number | null;
 }
 
-/** A photo as stored in the database, drafts included. */
 export interface ArchivePhoto extends PhotoDetails {
   id: string;
   storageKey: string;
@@ -32,4 +31,10 @@ export interface ArchivePhoto extends PhotoDetails {
   isPublished: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface AdminPhoto extends Photo {
+  isPublished: boolean;
+  sizeBytes: number;
+  format: string;
 }

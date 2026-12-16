@@ -11,7 +11,7 @@ import {
   createPreviewUrl,
   removePhotoFromPublic,
 } from "@/services/storage.service";
-import type { ArchivePhoto, PhotoDetails } from "@/types/photo";
+import type { AdminPhoto, ArchivePhoto, PhotoDetails } from "@/types/photo";
 
 export async function getArchiveSummary() {
   const photos = await findPhotos();
@@ -24,13 +24,23 @@ export async function getArchiveSummary() {
   };
 }
 
-export async function getArchivePhotos() {
+export async function getArchivePhotos(): Promise<AdminPhoto[]> {
   const photos = await findPhotos();
 
   return Promise.all(
     photos.map(async (photo) => ({
-      ...photo,
-      previewUrl: await createPreviewUrl(photo.storageKey),
+      id: photo.id,
+      src: await createPreviewUrl(photo.storageKey),
+      alt: photo.alt || "Photograph without alternative text",
+      width: photo.width,
+      height: photo.height,
+      year: photo.takenYear ?? undefined,
+      location: photo.location ?? undefined,
+      camera: photo.camera ?? undefined,
+      film: photo.film ?? undefined,
+      isPublished: photo.isPublished,
+      sizeBytes: photo.sizeBytes,
+      format: photo.storageKey.split(".").at(-1) ?? "",
     })),
   );
 }

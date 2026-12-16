@@ -16,10 +16,12 @@ export default function AdminLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <>
-      <AdminHeader />
+    <div className="min-h-dvh bg-white text-ink">
+      <div className="mx-auto w-full max-w-[1240px]">
+        <AdminHeader />
 
-      {children}
-    </>
+        {children}
+      </div>
+    </div>
   );
 }

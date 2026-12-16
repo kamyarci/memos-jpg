@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Plus } from "lucide-react";
 
 import { PhotoGrid } from "@/components/admin/photos/PhotoGrid";
 import { requireAdmin } from "@/services/auth.service";
@@ -9,23 +10,35 @@ export default async function PhotosPage() {
 
   const photos = await getArchivePhotos();
 
+  const published = photos.filter((photo) => photo.isPublished).length;
+  const drafts = photos.length - published;
+
   return (
-    <main className="px-6 pt-4 pb-12">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-serif text-5xl italic">Photographs.</h1>
+    <main className="px-6 pt-6 pb-16">
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <p className="font-mono text-xs text-muted">
+          {String(photos.length).padStart(2, "0")} total
+          {" / "}
+          {String(published).padStart(2, "0")} published
+          {" / "}
+          {String(drafts).padStart(2, "0")} drafts
+        </p>
 
         <Link
           href="/admin/photos/new"
-          className="font-mono text-xs hover:underline"
+          className="inline-flex items-center gap-3 bg-ink px-5 py-3 text-sm text-white hover:opacity-80"
         >
-          add photographs →
+          <Plus size={17} strokeWidth={1.5} />
+          Add photographs
         </Link>
-      </div>
+      </header>
 
       {photos.length > 0 ? (
         <PhotoGrid photos={photos} />
       ) : (
-        <p className="font-mono text-xs text-muted">nothing here yet.</p>
+        <p className="py-16 font-serif text-3xl text-muted italic">
+          No photographs yet.
+        </p>
       )}
     </main>
   );

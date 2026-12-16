@@ -7,17 +7,21 @@ export default async function NewPhotosPage() {
   await requireAdmin();
 
   return (
-    <main className="mx-auto max-w-5xl px-6 pt-4 pb-12">
-      <Link
-        href="/admin/photos"
-        className="font-mono text-xs text-muted hover:text-ink"
-      >
-        ← photographs
-      </Link>
-
-      <h1 className="mt-4 mb-8 font-serif text-5xl italic">New photographs.</h1>
+    <main className="mx-auto w-full max-w-[480px] px-6 pt-12 pb-16 sm:pt-20">
+      <div className="mb-8">
+        <h1 className="font-sans text-4xl font-bold tracking-[-0.06em]">
+          Upload photographs
+        </h1>
+      </div>
 
       <PhotoUploader />
+
+      <Link
+        href="/admin/photos"
+        className="mt-8 block w-fit font-mono text-xs text-muted hover:text-ink"
+      >
+        ← back to photographs
+      </Link>
     </main>
   );
 }
