@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { requireAdmin } from "@/services/auth.service";
 import { getArchiveSummary } from "@/services/photo.service";
 
@@ -15,6 +17,18 @@ export default async function AdminPage() {
       <p className="mt-6 font-mono text-xs">
         {total} photographs / {published} published / {drafts} drafts
       </p>
+
+      <nav
+        aria-label="Admin"
+        className="mt-10 flex flex-col items-start gap-3 font-mono text-xs"
+      >
+        <Link href="/admin/photos" className="hover:underline">
+          view photographs →
+        </Link>
+        <Link href="/admin/photos/new" className="hover:underline">
+          add photographs →
+        </Link>
+      </nav>
     </main>
   );
 }

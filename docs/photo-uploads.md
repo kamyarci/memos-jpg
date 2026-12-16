@@ -1,0 +1,49 @@
+# Upload de fotografias
+
+## Fluxo
+
+1. O navegador pede autorização em `POST /api/uploads/prepare`, com tipo e tamanho do arquivo.
+2. O servidor gera um id e devolve uma URL assinada, válida por 5 minutos.
+3. O navegador envia o original direto para `uploads/{id}`, no bucket privado.
+4. O navegador chama `POST /api/uploads/complete` com o id e os metadados opcionais.
+5. O servidor valida e otimiza a imagem, grava `photos/{id}.webp` no bucket privado, cria o rascunho no banco e apaga o original.
+
+## Decisões
+
+- **O cliente nunca informa uma storage key.** Ele só conhece o id, e o servidor monta o caminho a partir dele.
+- **A assinatura inclui tipo e tamanho.** O R2 recusa um arquivo diferente do autorizado.
+- **O conteúdo é conferido de novo no servidor.** O Sharp lê o formato real, sem confiar na extensão nem no tipo declarado.
+- **Limites:** JPEG, PNG ou WebP, até 40 MB e 100 megapixels, com no mínimo 200px em cada lado.
+- **Otimização:** WebP com qualidade 85 e até 2048px no maior lado, sem ampliar, sem nitidez e sem redução de ruído. A imagem é convertida para sRGB, e EXIF, GPS e perfil ICC são removidos. A qualidade fica em `src/services/image.service.ts`.
+- **O id do upload vira o id da foto.** Repetir o `complete` devolve a mesma foto em vez de duplicar.
+- **O arquivo fica sempre no bucket privado.** Publicar cria uma cópia no público, e despublicar apaga essa cópia.
+- **O admin vê os rascunhos por links assinados** de 10 minutos. Depois disso, basta recarregar a página.
+
+## Falhas
+
+| Situação                           | Resultado                                                   |
+| ---------------------------------- | ----------------------------------------------------------- |
+| Arquivo inválido                   | O temporário é apagado e nada é salvo                       |
+| Erro no banco                      | O WebP é apagado e o original fica, para tentar de novo     |
+| Resposta perdida ou envio repetido | A foto já criada é devolvida                                |
+| Aba fechada no meio                | O temporário fica em `uploads/` até a regra de lifecycle    |
+| Banco fora do ar sem confirmação   | O WebP é mantido, para nunca deixar uma foto sem arquivo    |
+| Erro ao publicar                   | A cópia pública é apagada                                   |
+| Erro ao despublicar                | A foto continua marcada como publicada, para tentar de novo |
+
+## Configuração do bucket privado
+
+CORS (troque ou acrescente a origem de produção no deploy):
+
+```json
+[
+  {
+    "AllowedOrigins": ["http://localhost:3000", "http://localhost:3001"],
+    "AllowedMethods": ["PUT"],
+    "AllowedHeaders": ["content-type"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+Lifecycle: apagar objetos depois de 1 dia, **somente com o prefixo `uploads/`**. Sem o prefixo, a regra apagaria também as fotografias.

@@ -2,7 +2,7 @@ import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
-import type { ArchivePhoto } from "@/types/photo";
+import type { ArchivePhoto, PhotoDetails } from "@/types/photo";
 
 type PhotoRow = Database["public"]["Tables"]["photos"]["Row"];
 type PhotoUpdate = Database["public"]["Tables"]["photos"]["Update"];
@@ -10,6 +10,9 @@ type PhotoUpdate = Database["public"]["Tables"]["photos"]["Update"];
 export type PhotoChanges = Partial<
   Omit<ArchivePhoto, "id" | "createdAt" | "updatedAt">
 >;
+
+export type NewPhoto = PhotoDetails &
+  Pick<ArchivePhoto, "id" | "storageKey" | "width" | "height" | "sizeBytes">;
 
 function toPhoto(row: PhotoRow): ArchivePhoto {
   return {
@@ -32,7 +35,6 @@ function toPhoto(row: PhotoRow): ArchivePhoto {
   };
 }
 
-// Fields left undefined are dropped from the request and stay untouched.
 function toUpdate(changes: PhotoChanges): PhotoUpdate {
   return {
     storage_key: changes.storageKey,
@@ -84,7 +86,36 @@ export async function findPhotoById(id: string): Promise<ArchivePhoto | null> {
   return data && toPhoto(data);
 }
 
-/** Returns null when the photo does not exist or RLS hides it. */
+export async function insertPhoto(photo: NewPhoto): Promise<ArchivePhoto> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("photos")
+    .insert({
+      id: photo.id,
+      storage_key: photo.storageKey,
+      alt: photo.alt,
+      width: photo.width,
+      height: photo.height,
+      size_bytes: photo.sizeBytes,
+      description: photo.description,
+      camera: photo.camera,
+      film: photo.film,
+      location: photo.location,
+      taken_year: photo.takenYear,
+      taken_month: photo.takenMonth,
+      is_published: false,
+    })
+    .select("*")
+    .single();
+
+  if (error) {
+    throw new Error("Unable to save photo.", { cause: error });
+  }
+
+  return toPhoto(data);
+}
+
 export async function updatePhotoById(
   id: string,
   changes: PhotoChanges,

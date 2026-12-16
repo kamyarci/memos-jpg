@@ -30,3 +30,5 @@ Abra [http://localhost:3000](http://localhost:3000). A página inicial fica em `
 | `src/types`        | Contratos TypeScript                     |
 
 As migrations ficam em `supabase/migrations`.
+
+O fluxo de upload está descrito em [docs/photo-uploads.md](docs/photo-uploads.md), e as variáveis de ambiente em `.env.example`.

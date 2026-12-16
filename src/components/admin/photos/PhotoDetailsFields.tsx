@@ -1,0 +1,104 @@
+"use client";
+
+import { useId, useState, type ComponentProps } from "react";
+
+const fieldClass =
+  "w-full border border-ink/25 bg-transparent px-3 py-2 font-sans text-sm outline-none focus:border-ink";
+
+const months = [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+];
+
+interface TextFieldProps extends ComponentProps<"input"> {
+  label: string;
+}
+
+function TextField({ label, ...props }: TextFieldProps) {
+  return (
+    <label className="flex flex-col gap-1">
+      {label}
+      <input className={fieldClass} {...props} />
+    </label>
+  );
+}
+
+interface PhotoDetailsFieldsProps {
+  namePrefix: string;
+}
+
+export function PhotoDetailsFields({ namePrefix }: PhotoDetailsFieldsProps) {
+  const [month, setMonth] = useState("");
+  const altHintId = useId();
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      <label className="flex flex-col gap-1">
+        month
+        <select
+          name={`${namePrefix}takenMonth`}
+          value={month}
+          onChange={(event) => setMonth(event.target.value)}
+          className={fieldClass}
+        >
+          <option value="">—</option>
+          {months.map((label, index) => (
+            <option key={label} value={index + 1}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <TextField
+        label={month ? "year (needed with a month)" : "year"}
+        name={`${namePrefix}takenYear`}
+        type="number"
+        min={1826}
+        max={2100}
+        required={month !== ""}
+      />
+
+      <TextField label="camera" name={`${namePrefix}camera`} maxLength={120} />
+      <TextField label="film" name={`${namePrefix}film`} maxLength={120} />
+
+      <TextField
+        label="location"
+        name={`${namePrefix}location`}
+        maxLength={200}
+      />
+
+      <div className="flex flex-col gap-1">
+        <TextField
+          label="alternative text"
+          name={`${namePrefix}alt`}
+          maxLength={300}
+          aria-describedby={altHintId}
+        />
+        <span id={altHintId} className="text-muted">
+          recommended before publishing.
+        </span>
+      </div>
+
+      <label className="flex flex-col gap-1 sm:col-span-2">
+        description
+        <textarea
+          name={`${namePrefix}description`}
+          maxLength={2000}
+          rows={3}
+          className={fieldClass}
+        />
+      </label>
+    </div>
+  );
+}
