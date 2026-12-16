@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 
-import { Footer } from "@/components/layout/Footer";
-import { Header } from "@/components/layout/Header";
 import { spaceGrotesk, instrumentSerif, spaceMono } from "@/lib/fonts";
 
 import "./globals.css";
@@ -22,11 +20,7 @@ export default function RootLayout({
         id="top"
         className={`${spaceGrotesk.variable} ${instrumentSerif.variable} ${spaceMono.variable} antialiased`}
       >
-        <Header />
-
-        <main>{children}</main>
-
-        <Footer />
+        {children}
       </body>
     </html>
   );

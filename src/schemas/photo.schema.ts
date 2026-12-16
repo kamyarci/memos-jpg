@@ -1,0 +1,33 @@
+import { z } from "zod";
+
+// Form fields arrive as strings, and an empty field means "not informed".
+const emptyToNull = (value: unknown) =>
+  value === undefined || (typeof value === "string" && !value.trim())
+    ? null
+    : value;
+
+const optionalText = (max: number) =>
+  z.preprocess(emptyToNull, z.string().trim().max(max).nullable());
+
+const optionalInteger = (min: number, max: number) =>
+  z.preprocess(
+    emptyToNull,
+    z.union([z.null(), z.coerce.number().int().min(min).max(max)]),
+  );
+
+export const photoIdSchema = z.uuid();
+
+export const photoDetailsSchema = z
+  .object({
+    alt: z.string().trim().max(300).default(""),
+    description: optionalText(2000),
+    camera: optionalText(120),
+    film: optionalText(120),
+    location: optionalText(200),
+    takenYear: optionalInteger(1826, 2100),
+    takenMonth: optionalInteger(1, 12),
+  })
+  .refine(
+    ({ takenYear, takenMonth }) => takenMonth === null || takenYear !== null,
+    { path: ["takenYear"], message: "Add a year to keep the month." },
+  );

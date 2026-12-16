@@ -10,3 +10,26 @@ export interface Photo {
   film?: string;
   description?: string;
 }
+
+export interface PhotoDetails {
+  alt: string;
+  description: string | null;
+  camera: string | null;
+  film: string | null;
+  location: string | null;
+  takenYear: number | null;
+  takenMonth: number | null;
+}
+
+/** A photo as stored in the database, drafts included. */
+export interface ArchivePhoto extends PhotoDetails {
+  id: string;
+  storageKey: string;
+  width: number;
+  height: number;
+  sizeBytes: number;
+  position: number;
+  isPublished: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
