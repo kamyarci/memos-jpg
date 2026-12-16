@@ -8,7 +8,7 @@ import { logout } from "@/actions/auth.actions";
 
 const navigation = [
   {
-    label: "Photographs",
+    label: "photographs",
     href: "/admin/photos",
   },
 ];
@@ -17,7 +17,7 @@ export function AdminHeader() {
   const pathname = usePathname();
 
   return (
-    <header className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-6 px-6 py-7 md:grid-cols-[1fr_auto_1fr]">
+    <header className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-6 px-6 py-7 sm:grid-cols-[1fr_auto_1fr]">
       <Link
         href="/admin/photos"
         className="justify-self-start font-sans text-3xl font-bold tracking-tight"
@@ -27,7 +27,7 @@ export function AdminHeader() {
 
       <nav
         aria-label="Admin navigation"
-        className="col-span-2 row-start-2 flex items-center gap-7 text-sm md:col-span-1 md:col-start-2 md:row-start-1"
+        className="col-span-2 row-start-2 flex items-center gap-7 text-sm sm:col-span-1 sm:col-start-2 sm:row-start-1"
       >
         {navigation.map(({ label, href }) => {
           const isActive = pathname === href || pathname.startsWith(`${href}/`);
@@ -51,11 +51,11 @@ export function AdminHeader() {
 
       <form
         action={logout}
-        className="col-start-2 row-start-1 justify-self-end md:col-start-3"
+        className="col-start-2 row-start-1 justify-self-end sm:col-start-3"
       >
         <button
           type="submit"
-          className="flex cursor-pointer items-center gap-2 font-mono text-xs text-muted hover:text-ink"
+          className="-my-3 flex cursor-pointer items-center gap-2 py-3 font-mono text-xs text-muted hover:text-ink"
         >
           sign out
           <ArrowUpRight size={15} strokeWidth={1.5} />

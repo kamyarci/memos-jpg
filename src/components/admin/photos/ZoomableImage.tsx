@@ -347,7 +347,7 @@ export function ZoomableImage({
               type="button"
               onClick={() => changeView(() => fullSizeZoom, center)}
               aria-label="Show photograph at 100%"
-              className="w-12 cursor-pointer text-center"
+              className="w-12 cursor-pointer py-2 text-center"
             >
               {viewport && Math.round(fit * zoom * viewport.pixelRatio * 100)}%
             </button>

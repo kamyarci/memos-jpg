@@ -1,7 +1,11 @@
 import { Gallery } from "@/components/gallery/Gallery";
-import { photos } from "@/data/photos";
+import { getPublishedPhotos } from "@/services/photo.service";
 
-export default function Home() {
+export const revalidate = 300;
+
+export default async function Home() {
+  const photos = await getPublishedPhotos();
+
   return (
     <main className="px-4 pb-12 sm:px-6 lg:px-8">
       <Gallery photos={photos} />

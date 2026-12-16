@@ -99,6 +99,10 @@ export function createPreviewUrl(storageKey: string) {
   );
 }
 
+export function createPublicUrl(storageKey: string) {
+  return new URL(storageKey, process.env.NEXT_PUBLIC_PHOTOS_URL).href;
+}
+
 export async function copyPhotoToPublic(storageKey: string) {
   await getR2Client().send(
     new CopyObjectCommand({

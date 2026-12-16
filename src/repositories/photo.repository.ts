@@ -1,5 +1,6 @@
 import "server-only";
 
+import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 import type { ArchivePhoto, PhotoDetails } from "@/types/photo";
@@ -70,6 +71,21 @@ export async function findPhotos(): Promise<ArchivePhoto[]> {
   return data.map(toPhoto);
 }
 
+export async function findPublishedPhotos(): Promise<ArchivePhoto[]> {
+  const { data, error } = await createPublicClient()
+    .from("photos")
+    .select("*")
+    .eq("is_published", true)
+    .order("position")
+    .order("created_at");
+
+  if (error) {
+    throw new Error("Unable to load published photos.", { cause: error });
+  }
+
+  return data.map(toPhoto);
+}
+
 export async function findPhotoById(id: string): Promise<ArchivePhoto | null> {
   const supabase = await createClient();
 
@@ -89,6 +105,18 @@ export async function findPhotoById(id: string): Promise<ArchivePhoto | null> {
 export async function insertPhoto(photo: NewPhoto): Promise<ArchivePhoto> {
   const supabase = await createClient();
 
+  // A new photo goes to the end, so it never shifts the order already chosen.
+  const { data: last, error: lastError } = await supabase
+    .from("photos")
+    .select("position")
+    .order("position", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (lastError) {
+    throw new Error("Unable to read the last position.", { cause: lastError });
+  }
+
   const { data, error } = await supabase
     .from("photos")
     .insert({
@@ -104,6 +132,7 @@ export async function insertPhoto(photo: NewPhoto): Promise<ArchivePhoto> {
       location: photo.location,
       taken_year: photo.takenYear,
       taken_month: photo.takenMonth,
+      position: (last?.position ?? 0) + 1,
       is_published: false,
     })
     .select("*")
@@ -114,6 +143,32 @@ export async function insertPhoto(photo: NewPhoto): Promise<ArchivePhoto> {
   }
 
   return toPhoto(data);
+}
+
+/**
+ * Saves every position in a single statement, so the order is never left half
+ * changed. The other columns are only there because an upsert requires them.
+ */
+export async function savePhotoPositions(photos: ArchivePhoto[]) {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("photos")
+    .upsert(
+      photos.map((photo) => ({
+        id: photo.id,
+        storage_key: photo.storageKey,
+        width: photo.width,
+        height: photo.height,
+        size_bytes: photo.sizeBytes,
+        position: photo.position,
+      })),
+    )
+    .select("id");
+
+  if (error || data.length !== photos.length) {
+    throw new Error("Unable to save the photo order.", { cause: error });
+  }
 }
 
 export async function updatePhotoById(

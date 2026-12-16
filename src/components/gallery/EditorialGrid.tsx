@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { HorizontalGallery } from "@/components/gallery/HorizontalGallery";
 import { PhotoFrame } from "@/components/gallery/PhotoFrame";
 import { EditorialText } from "@/components/typography/EditorialText";
-import { editorialRows } from "@/data/editorial-layout";
+import { getEditorialRows } from "@/data/editorial-layout";
 import type { Photo } from "@/types/photo";
 
 interface EditorialGridProps {
@@ -11,14 +11,21 @@ interface EditorialGridProps {
   onPhotoSelect: (photo: Photo) => void;
 }
 
-type EditorialItem = Photo | "intro" | "note";
+type EditorialItem = Photo | "intro" | "note" | null;
+
+const emptyRatio = 1.5;
 
 function getColumns(items: EditorialItem[]) {
   if (items.length === 1) return "minmax(0, 1fr)";
 
   return items
     .map((item) => {
-      const ratio = typeof item === "string" ? 0.95 : item.width / item.height;
+      const ratio =
+        item === null
+          ? emptyRatio
+          : typeof item === "string"
+            ? 0.95
+            : item.width / item.height;
 
       return `minmax(0, ${ratio}fr)`;
     })
@@ -30,7 +37,7 @@ export function EditorialGrid({ photos, onPhotoSelect }: EditorialGridProps) {
 
   return (
     <section className="space-y-4" aria-label="Photo gallery">
-      {editorialRows.map((row, index) => {
+      {getEditorialRows(photos.length).map((row, index) => {
         if (row[0] === "horizontal") {
           const horizontalPhotos = row
             .slice(1)
@@ -45,20 +52,28 @@ export function EditorialGrid({ photos, onPhotoSelect }: EditorialGridProps) {
             />
           );
         }
-        const items = row
-          .map((item) => {
-            if (item === "intro" || item === "note") {
-              return item;
-            }
 
-            return photosById.get(item);
-          })
-          .filter((item) => item !== undefined);
+        const places = row.map((item): EditorialItem =>
+          item === "intro" || item === "note"
+            ? item
+            : (photosById.get(item) ?? null),
+        );
+
+        const hasPhoto = places.some(
+          (item) => item && typeof item === "object",
+        );
+        const items = hasPhoto
+          ? places
+          : places.filter((item) => item !== null);
+
+        if (items.length === 0) return null;
 
         const pairs: EditorialItem[][] = [];
 
         for (let start = 0; start < items.length; start += 2) {
-          pairs.push(items.slice(start, start + 2));
+          const pair = items.slice(start, start + 2);
+
+          if (pair.some((item) => item !== null)) pairs.push(pair);
         }
 
         return (
@@ -81,8 +96,10 @@ export function EditorialGrid({ photos, onPhotoSelect }: EditorialGridProps) {
                   } as CSSProperties
                 }
               >
-                {pair.map((item) =>
-                  typeof item === "string" ? (
+                {pair.map((item, itemIndex) =>
+                  item === null ? (
+                    <div key={itemIndex} className="hidden sm:block" />
+                  ) : typeof item === "string" ? (
                     <EditorialText key={item} variant={item} />
                   ) : (
                     <PhotoFrame

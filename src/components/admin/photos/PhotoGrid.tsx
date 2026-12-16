@@ -1,10 +1,21 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useTransition } from "react";
+import {
+  startTransition,
+  useRef,
+  useState,
+  useTransition,
+  type DragEvent,
+  type KeyboardEvent,
+} from "react";
 
-import { deletePhotoAction } from "@/actions/photo.actions";
+import { reorderPhotosAction } from "@/actions/photo.actions";
 import { AdminLightbox } from "@/components/admin/photos/AdminLightbox";
+import {
+  OrderToolbar,
+  PhotoToolbar,
+} from "@/components/admin/photos/PhotoToolbar";
 import type { AdminPhoto } from "@/types/photo";
 
 interface PhotoGridProps {
@@ -14,84 +25,152 @@ interface PhotoGridProps {
 const getStatus = (photo: AdminPhoto) =>
   photo.isPublished ? "published" : "draft";
 
-interface PhotoCaptionProps {
-  photo: AdminPhoto;
-  number: string;
+function applyOrder(photos: AdminPhoto[], ids: string[] | null) {
+  if (!ids) return photos;
+
+  const places = new Map(ids.map((id, index) => [id, index]));
+
+  return photos.toSorted(
+    (a, b) =>
+      (places.get(a.id) ?? ids.length) - (places.get(b.id) ?? ids.length),
+  );
 }
 
-function PhotoCaption({ photo, number }: PhotoCaptionProps) {
-  const [isDeleting, startDeleting] = useTransition();
-  const [error, setError] = useState("");
+export function PhotoGrid({ photos: savedPhotos }: PhotoGridProps) {
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [checkedIds, setCheckedIds] = useState<string[] | null>(null);
+  const [newOrder, setNewOrder] = useState<string[] | null>(null);
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [orderError, setOrderError] = useState("");
+  const [isSavingOrder, startSavingOrder] = useTransition();
+  const orderBeforeDrag = useRef<string[] | null>(null);
 
-  function handleDelete() {
-    if (!window.confirm(`Delete photograph ${number}? This cannot be undone.`))
+  const photos = applyOrder(savedPhotos, newOrder);
+  const isReordered = photos.some(({ id }, i) => id !== savedPhotos[i].id);
+  const canReorder = !checkedIds && !isSavingOrder && photos.length > 1;
+
+  const openIndex = photos.findIndex(({ id }) => id === openId);
+  const openPhoto = photos[openIndex];
+  const selection =
+    checkedIds && photos.filter(({ id }) => checkedIds.includes(id));
+
+  function handlePhotoClick(id: string) {
+    if (!checkedIds) {
+      setOpenId(id);
       return;
+    }
 
-    setError("");
-    startDeleting(async () => {
-      const result = await deletePhotoAction(photo.id).catch(() => ({
+    setCheckedIds(
+      checkedIds.includes(id)
+        ? checkedIds.filter((checkedId) => checkedId !== id)
+        : [...checkedIds, id],
+    );
+  }
+
+  function navigatePhoto(direction: number) {
+    const index = (openIndex + direction + photos.length) % photos.length;
+
+    setOpenId(photos[index].id);
+  }
+
+  function movePhoto(id: string, index: number) {
+    if (index < 0 || index >= photos.length) return;
+
+    const ids = photos.map((photo) => photo.id).filter((item) => item !== id);
+
+    ids.splice(index, 0, id);
+    setOrderError("");
+    setNewOrder(ids);
+  }
+
+  function handleDragStart(event: DragEvent, id: string) {
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", "");
+    orderBeforeDrag.current = newOrder;
+    setDraggedId(id);
+  }
+
+  function handleDragEnd(event: DragEvent) {
+    if (event.dataTransfer.dropEffect === "none") {
+      setNewOrder(orderBeforeDrag.current);
+    }
+
+    setDraggedId(null);
+  }
+
+  function handleKeyDown(event: KeyboardEvent, id: string, index: number) {
+    if (!canReorder || !event.shiftKey) return;
+
+    if (event.key === "ArrowLeft") movePhoto(id, index - 1);
+    else if (event.key === "ArrowRight") movePhoto(id, index + 1);
+    else return;
+
+    event.preventDefault();
+  }
+
+  function saveOrder() {
+    const ids = photos.map(({ id }) => id);
+
+    setOrderError("");
+    startSavingOrder(async () => {
+      const { error } = await reorderPhotosAction(ids).catch(() => ({
         error: "Connection lost. Try again.",
       }));
 
-      if (result.error) setError(result.error);
+      if (error) setOrderError(error);
+      else startTransition(() => setNewOrder(null));
     });
   }
 
   return (
-    <div>
-      <div className="mt-2 flex items-center justify-center gap-3 font-mono text-xs">
-        <p>
-          [{number}]{" "}
-          <span className="text-muted">
-            {isDeleting ? "deleting" : getStatus(photo)}
-          </span>
-        </p>
-
-        <button
-          type="button"
-          onClick={handleDelete}
-          disabled={isDeleting}
-          aria-label={`Delete photograph ${number}`}
-          className="shrink-0 cursor-pointer text-muted hover:text-red-700 disabled:pointer-events-none disabled:opacity-50"
-        >
-          delete
-        </button>
-      </div>
-
-      {error && (
-        <p
-          role="alert"
-          className="mt-1 text-center font-mono text-xs text-red-700"
-        >
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
-
-export function PhotoGrid({ photos }: PhotoGridProps) {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-
-  const selectedIndex = photos.findIndex(({ id }) => id === selectedId);
-  const selectedPhoto = photos[selectedIndex];
-
-  function navigatePhoto(direction: number) {
-    const index = (selectedIndex + direction + photos.length) % photos.length;
-
-    setSelectedId(photos[index].id);
-  }
-
-  return (
     <>
-      <ul className="grid grid-cols-2 items-start gap-x-6 gap-y-8 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+      {isReordered ? (
+        <OrderToolbar
+          isSaving={isSavingOrder}
+          error={orderError}
+          onCancel={() => {
+            setOrderError("");
+            setNewOrder(null);
+          }}
+          onSave={saveOrder}
+        />
+      ) : (
+        <PhotoToolbar
+          photos={photos}
+          selection={selection}
+          onSelectionChange={setCheckedIds}
+        />
+      )}
+
+      <ul
+        onDragOver={(event) => {
+          if (draggedId) event.preventDefault();
+        }}
+        onDrop={(event) => event.preventDefault()}
+        className="grid grid-cols-2 items-start gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+      >
         {photos.map((photo, index) => (
-          <li key={photo.id} className="min-w-0">
+          <li
+            key={photo.id}
+            draggable={canReorder}
+            onDragStart={(event) => handleDragStart(event, photo.id)}
+            onDragEnter={() => {
+              if (draggedId && draggedId !== photo.id) {
+                movePhoto(draggedId, index);
+              }
+            }}
+            onDragEnd={handleDragEnd}
+            className={`min-w-0 ${draggedId === photo.id ? "opacity-40" : ""}`}
+          >
             <button
               type="button"
-              onClick={() => setSelectedId(photo.id)}
-              aria-label={`View photograph ${index + 1}`}
-              className="flex aspect-[4/3] w-full cursor-zoom-in items-center justify-center"
+              onClick={() => handlePhotoClick(photo.id)}
+              onKeyDown={(event) => handleKeyDown(event, photo.id, index)}
+              aria-pressed={selection ? selection.includes(photo) : undefined}
+              aria-label={`${selection ? "Select" : "View"} photograph ${index + 1}`}
+              className={`flex aspect-[4/3] w-full items-center justify-center ${
+                selection ? "cursor-pointer" : "cursor-zoom-in"
+              } ${selection && !selection.includes(photo) ? "opacity-40" : ""}`}
             >
               <Image
                 src={photo.src}
@@ -99,24 +178,31 @@ export function PhotoGrid({ photos }: PhotoGridProps) {
                 width={photo.width}
                 height={photo.height}
                 unoptimized
+                draggable={false}
                 className="h-full w-full object-contain"
               />
             </button>
 
-            <PhotoCaption
-              photo={photo}
-              number={String(index + 1).padStart(2, "0")}
-            />
+            <p className="mt-2 text-center font-mono text-xs">
+              <span
+                className={
+                  selection?.includes(photo) ? "bg-ink text-white" : ""
+                }
+              >
+                [{String(index + 1).padStart(2, "0")}]
+              </span>{" "}
+              <span className="text-muted">{getStatus(photo)}</span>
+            </p>
           </li>
         ))}
       </ul>
 
-      {selectedPhoto && (
+      {openPhoto && (
         <AdminLightbox
-          photo={selectedPhoto}
-          index={selectedIndex}
+          photo={openPhoto}
+          index={openIndex}
           total={photos.length}
-          onClose={() => setSelectedId(null)}
+          onClose={() => setOpenId(null)}
           onPrevious={() => navigatePhoto(-1)}
           onNext={() => navigatePhoto(1)}
         />

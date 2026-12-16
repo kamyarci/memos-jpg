@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   cacheComponents: false,
+  images: {
+    remotePatterns: [new URL("/photos/**", process.env.NEXT_PUBLIC_PHOTOS_URL)],
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-// Form fields arrive as strings, and an empty field means "not informed".
 const emptyToNull = (value: unknown) =>
   value === undefined || (typeof value === "string" && !value.trim())
     ? null
@@ -16,6 +15,13 @@ const optionalInteger = (min: number, max: number) =>
   );
 
 export const photoIdSchema = z.uuid();
+
+export const photoIdsSchema = z
+  .array(photoIdSchema)
+  .min(1, "Select a photograph.")
+  .max(100, "Select up to 100 photographs at a time.");
+
+export const photoOrderSchema = z.array(photoIdSchema).min(1).max(1000);
 
 export const photoDetailsSchema = z
   .object({

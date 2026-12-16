@@ -31,7 +31,7 @@ export function GalleryToolbar({
           aria-label="Editorial gallery"
           aria-pressed={view === "editorial"}
           onClick={() => onViewChange("editorial")}
-          className={`cursor-pointer hover:text-ink ${
+          className={`-m-2 cursor-pointer p-2 hover:text-ink ${
             view === "editorial" ? "text-ink" : "text-muted"
           }`}
         >
@@ -43,7 +43,7 @@ export function GalleryToolbar({
           aria-label="Contact sheet"
           aria-pressed={view === "contact-sheet"}
           onClick={() => onViewChange("contact-sheet")}
-          className={`cursor-pointer hover:text-ink ${
+          className={`-m-2 cursor-pointer p-2 hover:text-ink ${
             view === "contact-sheet" ? "text-ink" : "text-muted"
           }`}
         >

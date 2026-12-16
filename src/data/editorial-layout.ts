@@ -9,3 +9,25 @@ export const editorialRows = [
   ["horizontal", "18", "19", "20", "21", "22"],
   ["23", "24", "25", "26"],
 ] as const;
+
+const photosPerRoll = 26;
+
+export function getEditorialRows(photoCount: number): string[][] {
+  const rows: string[][] = editorialRows.map((row) => [...row]);
+
+  for (let start = photosPerRoll; start < photoCount; start += photosPerRoll) {
+    for (const row of editorialRows) {
+      rows.push(
+        row
+          .filter((item) => item !== "intro" && item !== "note")
+          .map((item) =>
+            item === "horizontal"
+              ? item
+              : String(Number(item) + start).padStart(2, "0"),
+          ),
+      );
+    }
+  }
+
+  return rows;
+}

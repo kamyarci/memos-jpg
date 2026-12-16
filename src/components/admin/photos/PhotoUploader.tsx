@@ -251,7 +251,7 @@ export function PhotoUploader() {
       className={
         isEmpty
           ? "mx-auto w-full max-w-[480px] px-6 pt-12 pb-16 sm:pt-20"
-          : "h-[calc(100dvh-8.5rem)] min-h-96 px-6 pb-5 md:h-[calc(100dvh-5.75rem)]"
+          : "h-[calc(100dvh-8.5rem)] min-h-96 px-6 pb-5 sm:h-[calc(100dvh-5.75rem)]"
       }
     >
       <form
