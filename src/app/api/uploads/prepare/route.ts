@@ -1,6 +1,9 @@
+import { describeError } from "@/lib/describe-error";
 import { prepareUploadSchema } from "@/schemas/upload.schema";
 import { verifyAdmin } from "@/services/auth.service";
-import { prepareUpload } from "@/services/upload.service";
+import { prepareUpload, UploadRejectedError } from "@/services/upload.service";
+
+export const maxDuration = 60;
 
 export async function POST(request: Request) {
   if (!(await verifyAdmin())) {
@@ -21,10 +24,11 @@ export async function POST(request: Request) {
   try {
     return Response.json(await prepareUpload(input.data.type, input.data.size));
   } catch (error) {
-    console.error(
-      "Unable to prepare upload:",
-      error instanceof Error ? error.name : "unknown",
-    );
+    if (error instanceof UploadRejectedError) {
+      return Response.json({ error: error.message }, { status: 422 });
+    }
+
+    console.error("Unable to prepare upload:", describeError(error));
 
     return Response.json(
       { error: "Unable to start the upload." },

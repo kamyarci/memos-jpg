@@ -1,6 +1,7 @@
 import { photographsPerRoll } from "@/data/gallery-pagination";
+import { formatNumber } from "@/lib/format";
 
-export const editorialRows = [
+const editorialRows = [
   ["01", "intro", "02"],
   ["03", "04"],
   ["05", "06", "07"],
@@ -26,7 +27,7 @@ export function getEditorialRows(photoCount: number): string[][] {
         .map((item) =>
           item === "horizontal" || item === "intro" || item === "note"
             ? item
-            : String(Number(item) + start).padStart(2, "0"),
+            : formatNumber(Number(item) + start),
         );
 
       const hasPhoto = items.some(

@@ -5,9 +5,10 @@ import { useState } from "react";
 
 import { ContactSheet } from "@/components/gallery/ContactSheet";
 import { Lightbox } from "@/components/gallery/Lightbox";
+import { formatNumber } from "@/lib/format";
 import type { Photo } from "@/types/photo";
 
-interface PhotoIndexProps {
+interface PhotoArchiveProps {
   photos: Photo[];
 }
 
@@ -21,7 +22,7 @@ function createAlbums(photos: Photo[]): Album[] {
   const albums = new Map<string, Album>();
 
   for (const photo of photos) {
-    const tags = [...new Set(photo.tags ?? [])];
+    const tags = [...new Set(photo.tags)];
 
     const groups = tags.length
       ? tags.map((tag) => ({
@@ -52,7 +53,7 @@ function createAlbums(photos: Photo[]): Album[] {
   });
 }
 
-export function PhotoIndex({ photos }: PhotoIndexProps) {
+export function PhotoArchive({ photos }: PhotoArchiveProps) {
   const [activeAlbumId, setActiveAlbumId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -105,7 +106,7 @@ export function PhotoIndex({ photos }: PhotoIndexProps) {
         <ContactSheet
           photos={albumPhotos}
           onPhotoSelect={(photo) => setSelectedId(photo.id)}
-          variant="index"
+          variant="archive"
         />
 
         {selectedPhoto && (
@@ -145,7 +146,7 @@ export function PhotoIndex({ photos }: PhotoIndexProps) {
                   src={cover.src}
                   alt={cover.alt}
                   fill
-                  sizes="(max-width: 500px) 50vw, (max-width: 1050px) 33vw, 25vw"
+                  unoptimized
                   className="object-cover transition-opacity group-hover:opacity-80"
                 />
               </div>
@@ -156,7 +157,7 @@ export function PhotoIndex({ photos }: PhotoIndexProps) {
                 </span>
 
                 <span className="shrink-0 font-mono text-xs text-muted">
-                  {String(album.photos.length).padStart(2, "0")}
+                  {formatNumber(album.photos.length)}
                 </span>
               </div>
             </button>

@@ -12,6 +12,8 @@ import { X } from "lucide-react";
 
 import { updatePhotoAction } from "@/actions/photo.actions";
 import { PhotoDetailsFields } from "@/components/admin/photos/PhotoDetailsFields";
+import { useModalDialog } from "@/hooks/use-modal-dialog";
+import { formatNumber } from "@/lib/format";
 import type { AdminPhoto } from "@/types/photo";
 
 const getValues = (form: HTMLFormElement | null) =>
@@ -30,7 +32,7 @@ export function PhotoEditor({
   tagSuggestions,
   onClose,
 }: PhotoEditorProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogRef = useModalDialog();
   const formRef = useRef<HTMLFormElement>(null);
   const initialValues = useRef("");
   const pressedOutside = useRef(false);
@@ -38,21 +40,7 @@ export function PhotoEditor({
   const [isSaving, startSaving] = useTransition();
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-
-    if (!dialog) return;
-
-    dialog.showModal();
     initialValues.current = getValues(formRef.current);
-
-    const previousOverflow = document.body.style.overflow;
-
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      dialog.close();
-      document.body.style.overflow = previousOverflow;
-    };
   }, []);
 
   function requestClose() {
@@ -111,7 +99,7 @@ export function PhotoEditor({
       >
         <header className="flex shrink-0 items-center justify-between gap-4 px-6 pt-5 pb-4 max-[500px]:px-4">
           <h2>
-            [{String(index + 1).padStart(2, "0")}]{" "}
+            [{formatNumber(index + 1)}]{" "}
             <span className="text-muted">edit details</span>
           </h2>
 

@@ -5,7 +5,7 @@ import type { ReactNode, Ref } from "react";
 import { X } from "lucide-react";
 
 import { PhotoDetailsFields } from "@/components/admin/photos/PhotoDetailsFields";
-import { formatBytes } from "@/lib/format";
+import { formatBytes, formatNumber } from "@/lib/format";
 import {
   getStatusLabel,
   isEditable,
@@ -46,8 +46,7 @@ export function UploadDetails({
     >
       <div className="flex shrink-0 items-center justify-between gap-4 pt-1.5 pb-3 max-[1050px]:min-h-12 max-[1050px]:px-6 max-[1050px]:pt-4 max-[500px]:px-4">
         <p>
-          {String(position).padStart(2, "0")} /{" "}
-          {String(entries.length).padStart(2, "0")}
+          {formatNumber(position)} / {formatNumber(entries.length)}
         </p>
 
         {entries.length > 1 && (

@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+import { photosPerDeletion } from "@/data/deletion-rules";
+import { maxTagLength, maxTags, normalizeTag } from "@/data/tag-rules";
+
 const emptyToNull = (value: unknown) =>
   value === undefined || (typeof value === "string" && !value.trim())
     ? null
@@ -19,11 +22,14 @@ export const photoIdSchema = z.uuid();
 export const photoIdsSchema = z
   .array(photoIdSchema)
   .min(1, "Select a photograph.")
-  .max(100, "Select up to 100 photographs at a time.");
+  .max(
+    photosPerDeletion,
+    `Delete up to ${photosPerDeletion} photographs at a time.`,
+  );
 
-export const photoOrderSchema = z.array(photoIdSchema).min(1).max(1000);
+export const photoOrderSchema = z.array(photoIdSchema).min(1).max(20_000);
 
-export const photoTagsSchema = z.preprocess(
+const photoTagsSchema = z.preprocess(
   (value) => {
     if (value === undefined || value === null) return [];
 
@@ -40,10 +46,15 @@ export const photoTagsSchema = z.preprocess(
     .array(
       z
         .string()
-        .transform((tag) => tag.trim().toLowerCase().replace(/\s+/g, " "))
-        .pipe(z.string().min(1).max(40, "Use up to 40 characters per tag.")),
+        .transform(normalizeTag)
+        .pipe(
+          z
+            .string()
+            .min(1)
+            .max(maxTagLength, `Use up to ${maxTagLength} characters per tag.`),
+        ),
     )
-    .max(12, "Use up to 12 tags.")
+    .max(maxTags, `Use up to ${maxTags} tags.`)
     .transform((tags) => [...new Set(tags)]),
 );
 

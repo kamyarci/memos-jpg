@@ -5,7 +5,7 @@ import type { Photo } from "@/types/photo";
 interface ContactSheetProps {
   photos: Photo[];
   onPhotoSelect: (photo: Photo) => void;
-  variant?: "gallery" | "index";
+  variant?: "gallery" | "archive";
 }
 
 export function ContactSheet({
@@ -45,7 +45,7 @@ export function ContactSheet({
                   alt={photo.alt}
                   width={photo.width}
                   height={photo.height}
-                  sizes="(max-width: 500px) 50vw, (max-width: 1050px) 33vw, 25vw"
+                  unoptimized
                   className="block h-auto w-full"
                 />
               </button>

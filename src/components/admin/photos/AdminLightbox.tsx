@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, type MouseEvent } from "react";
+import { useRef, type MouseEvent } from "react";
 import { X } from "lucide-react";
 
 import { ZoomableImage } from "@/components/admin/photos/ZoomableImage";
-import { formatBytes } from "@/lib/format";
+import { useModalDialog } from "@/hooks/use-modal-dialog";
+import { formatBytes, formatNumber } from "@/lib/format";
 import type { AdminPhoto } from "@/types/photo";
 
 const isOutside = ({ target, currentTarget }: MouseEvent) =>
@@ -29,29 +30,12 @@ export function AdminLightbox({
   onPrevious,
   onNext,
 }: AdminLightboxProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogRef = useModalDialog();
   const pressedOutside = useRef(false);
 
   const metadata = [photo.location, photo.camera, photo.film, photo.year]
     .filter(Boolean)
     .join(" / ");
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-
-    if (!dialog) return;
-
-    dialog.showModal();
-
-    const previousOverflow = document.body.style.overflow;
-
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      dialog.close();
-      document.body.style.overflow = previousOverflow;
-    };
-  }, []);
 
   return (
     <dialog
@@ -92,8 +76,7 @@ export function AdminLightbox({
               </span>
 
               <span aria-live="polite" className="font-mono text-xs text-muted">
-                [{String(index + 1).padStart(2, "0")} /{" "}
-                {String(total).padStart(2, "0")}]
+                [{formatNumber(index + 1)} / {formatNumber(total)}]
               </span>
             </div>
 

@@ -8,8 +8,7 @@ export interface Photo {
   location?: string;
   camera?: string;
   film?: string;
-  description?: string;
-  tags?: string[];
+  tags: string[];
 }
 
 export interface PhotoDetails {
@@ -23,15 +22,12 @@ export interface PhotoDetails {
   tags: string[];
 }
 
-export interface ArchivePhoto extends PhotoDetails {
+export interface StoredPhoto extends PhotoDetails {
   id: string;
   storageKey: string;
   width: number;
   height: number;
   sizeBytes: number;
-  position: number;
-  createdAt: string;
-  updatedAt: string;
 }
 
 export interface AdminPhoto extends Photo {

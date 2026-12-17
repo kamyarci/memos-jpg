@@ -11,6 +11,8 @@ import {
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { unstable_cache } from "next/cache";
 
+import { describeError } from "@/lib/describe-error";
+import { requireEnv } from "@/lib/env";
 import {
   getPrivateBucket,
   getPublicBucket,
@@ -18,6 +20,7 @@ import {
 } from "@/lib/storage/r2";
 
 const uploadUrlSeconds = 5 * 60;
+const photoCacheControl = `public, max-age=${30 * 24 * 60 * 60}, immutable`;
 
 const uploadKey = (id: string) => `uploads/${id}`;
 export const photoKey = (id: string) => `photos/${id}.webp`;
@@ -81,6 +84,7 @@ export async function savePhotoFile(storageKey: string, data: Buffer) {
       Key: storageKey,
       Body: data,
       ContentType: "image/webp",
+      CacheControl: photoCacheControl,
     }),
   );
 }
@@ -92,7 +96,7 @@ export async function deletePhotoFile(storageKey: string) {
 }
 
 export function createPublicUrl(storageKey: string) {
-  return new URL(storageKey, process.env.NEXT_PUBLIC_PHOTOS_URL).href;
+  return new URL(storageKey, requireEnv("NEXT_PUBLIC_PHOTOS_URL")).href;
 }
 
 async function getBucketBytes(bucket: string) {
@@ -114,27 +118,25 @@ async function getBucketBytes(bucket: string) {
 
 export const storageTag = "storage";
 
-const measureStorage = unstable_cache(
-  async () => {
-    const [uploads, photos] = await Promise.all([
-      getBucketBytes(getPrivateBucket()),
-      getBucketBytes(getPublicBucket()),
-    ]);
+export async function measureStorage() {
+  const [uploads, photos] = await Promise.all([
+    getBucketBytes(getPrivateBucket()),
+    getBucketBytes(getPublicBucket()),
+  ]);
 
-    return uploads + photos;
-  },
-  ["storage-bytes"],
-  { tags: [storageTag], revalidate: 5 * 60 },
-);
+  return uploads + photos;
+}
+
+const getCachedStorage = unstable_cache(measureStorage, ["storage-bytes"], {
+  tags: [storageTag],
+  revalidate: 5 * 60,
+});
 
 export async function getStorageBytes() {
   try {
-    return await measureStorage();
+    return await getCachedStorage();
   } catch (error) {
-    console.error(
-      "Unable to measure storage:",
-      error instanceof Error ? `${error.name} / ${error.message}` : "unknown",
-    );
+    console.error("Unable to measure storage:", describeError(error));
 
     return null;
   }

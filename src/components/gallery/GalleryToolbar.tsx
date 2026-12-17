@@ -1,5 +1,6 @@
 import { LayoutGrid, Grid3X3 } from "lucide-react";
 
+import { formatNumber } from "@/lib/format";
 import type { GalleryView } from "@/types/gallery";
 
 interface GalleryToolbarProps {
@@ -16,7 +17,7 @@ export function GalleryToolbar({
   return (
     <div className="flex items-end justify-between gap-4 py-5">
       <div className="space-y-1 font-mono text-xs">
-        <p>{String(photoCount).padStart(2, "0")} photographs / 01 archive</p>
+        <p>{formatNumber(photoCount)} photographs / 01 archive</p>
 
         <p className="text-muted">printed memories.</p>
       </div>

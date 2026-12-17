@@ -63,7 +63,24 @@ export type Database = {
       };
     };
     Views: Record<never, never>;
-    Functions: Record<never, never>;
+    Functions: {
+      reorder_photos: {
+        Args: { photo_ids: string[] };
+        Returns: boolean;
+      };
+      reserve_upload: {
+        Args: {
+          upload_id: string;
+          upload_bytes: number;
+          available_bytes: number;
+        };
+        Returns: boolean;
+      };
+      settle_upload: {
+        Args: { upload_id: string; stored_bytes: number };
+        Returns: undefined;
+      };
+    };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;
   };

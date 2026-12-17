@@ -1,7 +1,7 @@
 import { Gallery } from "@/components/gallery/Gallery";
 import { getPublicPhotoPage } from "@/services/photo.service";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export default async function Home() {
   const initialRoll = await getPublicPhotoPage();

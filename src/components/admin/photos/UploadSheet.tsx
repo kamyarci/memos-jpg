@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 
+import { formatNumber } from "@/lib/format";
 import {
   getStatusLabel,
   isEditable,
@@ -98,7 +99,7 @@ export function UploadSheet({
         <UploadFrame
           key={entry.key}
           entry={entry}
-          number={String(index + 1).padStart(2, "0")}
+          number={formatNumber(index + 1)}
           isSelected={entry.key === selectedKey}
           onSelect={() => onSelect(entry)}
           onRemove={() => onRemove(entry)}

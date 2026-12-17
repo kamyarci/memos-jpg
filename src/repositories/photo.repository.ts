@@ -3,15 +3,15 @@ import "server-only";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
-import type { ArchivePhoto, PhotoDetails } from "@/types/photo";
+import type { StoredPhoto, PhotoDetails } from "@/types/photo";
 
 type PhotoRow = Database["public"]["Tables"]["photos"]["Row"];
 type PhotoUpdate = Database["public"]["Tables"]["photos"]["Update"];
 
 export type NewPhoto = PhotoDetails &
-  Pick<ArchivePhoto, "id" | "storageKey" | "width" | "height" | "sizeBytes">;
+  Pick<StoredPhoto, "id" | "storageKey" | "width" | "height" | "sizeBytes">;
 
-function toPhoto(row: PhotoRow): ArchivePhoto {
+function toPhoto(row: PhotoRow): StoredPhoto {
   return {
     id: row.id,
     storageKey: row.storage_key,
@@ -25,9 +25,6 @@ function toPhoto(row: PhotoRow): ArchivePhoto {
     location: row.location,
     takenYear: row.taken_year,
     takenMonth: row.taken_month,
-    position: row.position,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
     tags: row.tags,
   };
 }
@@ -46,22 +43,57 @@ function toUpdate(details: PhotoDetails): PhotoUpdate {
   };
 }
 
-export async function findPhotos(): Promise<ArchivePhoto[]> {
-  const { data, error } = await createPublicClient()
-    .from("photos")
-    .select("*")
-    .order("position")
-    .order("created_at")
-    .order("id");
+const rowsPerRead = 1000;
 
-  if (error) {
-    throw new Error("Unable to load photos.", { cause: error });
-  }
+async function readAllRows<Row>(
+  readRows: (
+    from: number,
+    to: number,
+  ) => PromiseLike<{
+    data: Row[] | null;
+    count: number | null;
+    error: unknown;
+  }>,
+): Promise<Row[]> {
+  const rows: Row[] = [];
+  let total = 0;
 
-  return data.map(toPhoto);
+  do {
+    const { data, count, error } = await readRows(
+      rows.length,
+      rows.length + rowsPerRead - 1,
+    );
+
+    if (error || !data) {
+      throw new Error("Unable to load photos.", { cause: error });
+    }
+
+    if (data.length === 0) break;
+
+    rows.push(...data);
+    total = count ?? 0;
+  } while (rows.length < total);
+
+  return rows;
 }
 
-export async function findPhotoById(id: string): Promise<ArchivePhoto | null> {
+export async function findPhotos(): Promise<StoredPhoto[]> {
+  const supabase = createPublicClient();
+
+  const rows = await readAllRows((from, to) =>
+    supabase
+      .from("photos")
+      .select("*", { count: "exact" })
+      .order("position")
+      .order("created_at")
+      .order("id")
+      .range(from, to),
+  );
+
+  return rows.map(toPhoto);
+}
+
+export async function findPhotoById(id: string): Promise<StoredPhoto | null> {
   const supabase = await createClient();
 
   const { data, error } = await supabase
@@ -77,19 +109,8 @@ export async function findPhotoById(id: string): Promise<ArchivePhoto | null> {
   return data && toPhoto(data);
 }
 
-export async function insertPhoto(photo: NewPhoto): Promise<ArchivePhoto> {
+export async function insertPhoto(photo: NewPhoto): Promise<StoredPhoto> {
   const supabase = await createClient();
-
-  const { data: last, error: lastError } = await supabase
-    .from("photos")
-    .select("position")
-    .order("position", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (lastError) {
-    throw new Error("Unable to read the last position.", { cause: lastError });
-  }
 
   const { data, error } = await supabase
     .from("photos")
@@ -106,7 +127,6 @@ export async function insertPhoto(photo: NewPhoto): Promise<ArchivePhoto> {
       location: photo.location,
       taken_year: photo.takenYear,
       taken_month: photo.takenMonth,
-      position: (last?.position ?? 0) + 1,
       tags: photo.tags,
     })
     .select("*")
@@ -119,32 +139,24 @@ export async function insertPhoto(photo: NewPhoto): Promise<ArchivePhoto> {
   return toPhoto(data);
 }
 
-export async function savePhotoPositions(photos: ArchivePhoto[]) {
+export async function savePhotoOrder(ids: string[]): Promise<boolean> {
   const supabase = await createClient();
 
-  const { data, error } = await supabase
-    .from("photos")
-    .upsert(
-      photos.map((photo) => ({
-        id: photo.id,
-        storage_key: photo.storageKey,
-        width: photo.width,
-        height: photo.height,
-        size_bytes: photo.sizeBytes,
-        position: photo.position,
-      })),
-    )
-    .select("id");
+  const { data, error } = await supabase.rpc("reorder_photos", {
+    photo_ids: ids,
+  });
 
-  if (error || data.length !== photos.length) {
+  if (error) {
     throw new Error("Unable to save the photo order.", { cause: error });
   }
+
+  return data;
 }
 
 export async function updatePhotoById(
   id: string,
   details: PhotoDetails,
-): Promise<ArchivePhoto | null> {
+): Promise<StoredPhoto | null> {
   const supabase = await createClient();
 
   const { data, error } = await supabase
@@ -181,13 +193,15 @@ export async function deletePhotoById(id: string): Promise<boolean> {
 export async function findPhotoTags(): Promise<string[]> {
   const supabase = await createClient();
 
-  const { data, error } = await supabase.from("photos").select("tags");
+  const rows = await readAllRows((from, to) =>
+    supabase
+      .from("photos")
+      .select("tags", { count: "exact" })
+      .order("id")
+      .range(from, to),
+  );
 
-  if (error) {
-    throw new Error("Unable to load tags.", { cause: error });
-  }
-
-  return [...new Set(data.flatMap((photo) => photo.tags))].sort((a, b) =>
+  return [...new Set(rows.flatMap((photo) => photo.tags))].sort((a, b) =>
     a.localeCompare(b),
   );
 }

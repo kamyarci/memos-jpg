@@ -5,9 +5,9 @@ import { useState, useTransition, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 
 import { deletePhotosAction } from "@/actions/photo.actions";
+import { deleteInBatches } from "@/lib/delete-in-batches";
+import { formatNumber } from "@/lib/format";
 import type { AdminPhoto } from "@/types/photo";
-
-const formatCount = (count: number) => String(count).padStart(2, "0");
 
 const textButtonClass =
   "-mx-2 -my-3 px-2 py-3 cursor-pointer text-muted disabled:pointer-events-none disabled:opacity-50";
@@ -93,13 +93,9 @@ export function PhotoToolbar({
     const ids = targets.map(({ id }) => id);
 
     setError("");
-    setProgress(`deleting ${formatCount(ids.length)}...`);
+    setProgress(`deleting ${formatNumber(ids.length)}...`);
     startSaving(async () => {
-      const result: Awaited<ReturnType<typeof deletePhotosAction>> =
-        await deletePhotosAction(ids).catch(() => ({
-          error: "Connection lost. Try again.",
-          failedIds: ids,
-        }));
+      const result = await deleteInBatches(ids, deletePhotosAction);
 
       if (result.failedIds.length === 0) {
         onSelectionChange(null);
@@ -109,7 +105,7 @@ export function PhotoToolbar({
       onSelectionChange(result.failedIds);
       setError(
         result.error ??
-          `${formatCount(result.failedIds.length)} not deleted. Try again.`,
+          `${formatNumber(result.failedIds.length)} not deleted. Try again.`,
       );
     });
   }
@@ -117,7 +113,7 @@ export function PhotoToolbar({
   if (!selection) {
     return (
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
-        <p className="text-muted">{formatCount(photos.length)} total</p>
+        <p className="text-muted">{formatNumber(photos.length)} total</p>
 
         <div className="ml-auto flex items-center gap-6 max-[500px]:order-1 max-[500px]:w-full max-[500px]:justify-between">
           <button
@@ -149,7 +145,7 @@ export function PhotoToolbar({
       <p role="status" className="text-muted">
         {isSaving
           ? progress
-          : `${formatCount(selection.length)} / ${formatCount(photos.length)} selected`}
+          : `${formatNumber(selection.length)} / ${formatNumber(photos.length)} selected`}
 
         {error && <span className="text-red-700"> / {error}</span>}
       </p>

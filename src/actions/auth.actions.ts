@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 
+import { describeError } from "@/lib/describe-error";
+import { requireEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
 export type LoginState = {
@@ -33,13 +35,21 @@ export async function login(
     password,
   });
 
+  if (error && error.status !== 400) {
+    console.error("Unable to sign in:", describeError(error));
+
+    return {
+      error: "Unable to sign in. Try again.",
+    };
+  }
+
   if (error || !data.user) {
     return {
       error: "Invalid email or password.",
     };
   }
 
-  if (data.user.id !== process.env.ADMIN_USER_ID) {
+  if (data.user.id !== requireEnv("ADMIN_USER_ID")) {
     await supabase.auth.signOut({ scope: "local" });
 
     return {
@@ -58,7 +68,7 @@ export async function logout() {
   });
 
   if (error) {
-    throw new Error("Unable to sign out.");
+    throw new Error("Unable to sign out.", { cause: error });
   }
 
   redirect("/login");

@@ -1,3 +1,5 @@
+import { formatNumber } from "@/lib/format";
+
 interface PhotoPaginationProps {
   page: number;
   pageCount: number;
@@ -32,8 +34,7 @@ export function PhotoPagination({
       </button>
 
       <p aria-live="polite">
-        [{String(page + 1).padStart(2, "0")} /{" "}
-        {String(pageCount).padStart(2, "0")}]
+        [{formatNumber(page + 1)} / {formatNumber(pageCount)}]
       </p>
 
       <button

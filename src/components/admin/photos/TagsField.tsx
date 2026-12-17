@@ -3,12 +3,9 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { X } from "lucide-react";
 
-const maxTags = 12;
-const maxTagLength = 40;
-const visibleSuggestions = 8;
+import { maxTagLength, maxTags, normalizeTag } from "@/data/tag-rules";
 
-const normalize = (tag: string) =>
-  tag.trim().toLowerCase().replace(/\s+/g, " ");
+const visibleSuggestions = 8;
 
 interface TagsFieldProps {
   name: string;
@@ -30,11 +27,13 @@ export function TagsField({
   const available = isFull
     ? []
     : suggestions
-        .filter((tag) => !tags.includes(tag) && tag.includes(normalize(draft)))
+        .filter(
+          (tag) => !tags.includes(tag) && tag.includes(normalizeTag(draft)),
+        )
         .slice(0, visibleSuggestions);
 
   function addTags(text: string) {
-    const added = text.split(",").map(normalize).filter(Boolean);
+    const added = text.split(",").map(normalizeTag).filter(Boolean);
 
     setTags([...new Set([...tags, ...added])].slice(0, maxTags));
     setDraft("");

@@ -10,6 +10,7 @@ import { Lightbox } from "@/components/gallery/Lightbox";
 import { RollNavigation } from "@/components/gallery/RollNavigation";
 import { photographsPerRoll } from "@/data/gallery-pagination";
 
+import { formatNumber } from "@/lib/format";
 import type { GalleryRoll, GalleryView } from "@/types/gallery";
 import type { Photo } from "@/types/photo";
 
@@ -18,9 +19,7 @@ interface GalleryProps {
 }
 
 async function fetchRoll(roll: number): Promise<GalleryRoll> {
-  const response = await fetch(`/api/gallery?roll=${roll}`, {
-    cache: "no-store",
-  });
+  const response = await fetch(`/api/gallery/${roll}`);
 
   if (!response.ok) {
     throw new Error("Unable to load photographs.");
@@ -165,8 +164,7 @@ export function Gallery({ initialRoll }: GalleryProps) {
               </button>
 
               <span>
-                [{String(contactRoll).padStart(2, "0")} /{" "}
-                {String(totalRolls).padStart(2, "0")}]
+                [{formatNumber(contactRoll)} / {formatNumber(totalRolls)}]
               </span>
 
               <button

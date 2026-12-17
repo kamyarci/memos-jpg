@@ -1,3 +1,5 @@
+import { formatNumber } from "@/lib/format";
+
 interface RollNavigationProps {
   roll: number;
   loaded: number;
@@ -18,7 +20,7 @@ export function RollNavigation({
   return (
     <div className="flex flex-col items-center gap-3 py-12 font-mono text-xs">
       <p aria-live="polite" className="text-muted">
-        [roll {String(roll).padStart(2, "0")}] / {loaded} of {total} frames
+        [roll {formatNumber(roll)}] / {loaded} of {total} frames
       </p>
 
       {hasMore && (

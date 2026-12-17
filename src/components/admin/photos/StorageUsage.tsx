@@ -1,9 +1,8 @@
 import { Suspense } from "react";
 
+import { freeStorageBytes } from "@/data/storage-limits";
 import { formatStorage } from "@/lib/format";
 import { getStorageBytes } from "@/services/storage.service";
-
-const freeBytes = 10 * 1000 ** 3;
 
 function getWarning(percentage: number) {
   if (percentage >= 95) return "storage almost full.";
@@ -55,8 +54,8 @@ async function MeasuredStorage() {
 
   return (
     <StorageMeter
-      label={`${formatStorage(bytes)} / ${formatStorage(freeBytes)}`}
-      percentage={(bytes / freeBytes) * 100}
+      label={`${formatStorage(bytes)} / ${formatStorage(freeStorageBytes)}`}
+      percentage={(bytes / freeStorageBytes) * 100}
     />
   );
 }

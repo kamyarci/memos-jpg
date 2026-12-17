@@ -1,5 +1,6 @@
 import { revalidateTag } from "next/cache";
 
+import { describeError } from "@/lib/describe-error";
 import { revalidateGallery } from "@/lib/revalidate-gallery";
 import { completeUploadSchema } from "@/schemas/upload.schema";
 import { verifyAdmin } from "@/services/auth.service";
@@ -46,12 +47,4 @@ export async function POST(request: Request) {
       { status: 500 },
     );
   }
-}
-
-function describeError(error: unknown) {
-  if (!(error instanceof Error)) return "unknown";
-
-  const cause = error.cause as { code?: string } | undefined;
-
-  return [error.name, error.message, cause?.code].filter(Boolean).join(" / ");
 }

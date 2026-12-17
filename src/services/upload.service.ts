@@ -2,28 +2,39 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 
+import { maxStorageBytes, optimizedPhotoBytes } from "@/data/storage-limits";
 import { maxUploadBytes } from "@/data/upload-rules";
+import { describeError } from "@/lib/describe-error";
 import {
   findPhotoById,
   insertPhoto,
   type NewPhoto,
 } from "@/repositories/photo.repository";
+import { reserveUpload, settleUpload } from "@/repositories/upload.repository";
 import { InvalidImageError, optimizeImage } from "@/services/image.service";
 import {
   createUploadUrl,
   deletePhotoFile,
   deleteUpload,
   getUploadSize,
+  measureStorage,
   photoKey,
   readUpload,
   savePhotoFile,
 } from "@/services/storage.service";
-import type { ArchivePhoto, PhotoDetails } from "@/types/photo";
+import type { StoredPhoto, PhotoDetails } from "@/types/photo";
 
 export class UploadRejectedError extends Error {}
 
 export async function prepareUpload(contentType: string, size: number) {
   const id = randomUUID();
+  const availableBytes = maxStorageBytes - (await measureStorage());
+
+  if (!(await reserveUpload(id, size + optimizedPhotoBytes, availableBytes))) {
+    throw new UploadRejectedError(
+      "The storage limit of 9 GB was reached. Delete photographs to free space.",
+    );
+  }
 
   return { id, url: await createUploadUrl(id, contentType, size) };
 }
@@ -31,17 +42,21 @@ export async function prepareUpload(contentType: string, size: number) {
 export async function completeUpload(
   id: string,
   details: PhotoDetails,
-): Promise<ArchivePhoto> {
+): Promise<StoredPhoto> {
   const existing = await findPhotoById(id);
 
   if (existing) {
-    await discardUpload(id);
+    await discardUpload(id, existing.sizeBytes);
     return existing;
   }
 
   const size = await getUploadSize(id);
 
   if (size === null) {
+    const finished = await findPhotoById(id);
+
+    if (finished) return finished;
+
     throw new UploadRejectedError("Upload not found. Send the file again.");
   }
 
@@ -71,7 +86,7 @@ export async function completeUpload(
     image.data,
   );
 
-  await discardUpload(id);
+  await discardUpload(id, photo.sizeBytes);
 
   return photo;
 }
@@ -88,18 +103,25 @@ async function savePhoto(photo: NewPhoto, data: Buffer) {
 
     if (saved) return saved;
 
-    await deletePhotoFile(photo.storageKey).catch(() => {
-      console.error(`Photo file ${photo.storageKey} was not deleted.`);
+    await deletePhotoFile(photo.storageKey).catch((cause: unknown) => {
+      console.error(
+        `Photo file ${photo.storageKey} was not deleted:`,
+        describeError(cause),
+      );
     });
 
     throw error;
   }
 }
 
-async function discardUpload(id: string) {
+async function discardUpload(id: string, storedBytes = 0) {
   try {
     await deleteUpload(id);
-  } catch {
-    console.warn(`Temporary upload ${id} was not deleted.`);
+    await settleUpload(id, storedBytes);
+  } catch (error) {
+    console.warn(
+      `Temporary upload ${id} was not released:`,
+      describeError(error),
+    );
   }
 }

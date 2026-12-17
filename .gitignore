@@ -19,6 +19,7 @@
 
 # Testing
 /coverage/
+/test-results/
 
 # Environment variables
 .env*
@@ -45,3 +46,10 @@ Thumbs.db
 
 # Certificates
 *.pem
+
+# Cloudflare
+.wrangler/
+
+# Supabase
+/supabase/.temp/
+/supabase/.branches/

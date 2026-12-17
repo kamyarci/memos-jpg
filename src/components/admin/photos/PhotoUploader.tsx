@@ -13,7 +13,7 @@ import { flushSync } from "react-dom";
 import { UploadDetails } from "@/components/admin/photos/UploadDetails";
 import { UploadSheet } from "@/components/admin/photos/UploadSheet";
 import { acceptedImageTypes, maxUploadBytes } from "@/data/upload-rules";
-import { formatBytes } from "@/lib/format";
+import { formatBytes, formatNumber } from "@/lib/format";
 import { completeUpload, sendFile, UploadError } from "@/lib/uploads/client";
 import {
   getOverallProgress,
@@ -23,8 +23,6 @@ import {
 
 const simultaneousUploads = 2;
 const sidePanelQuery = "(width > 1050px)";
-
-const formatCount = (count: number) => String(count).padStart(2, "0");
 
 function getFileProblem(file: File) {
   if (!acceptedImageTypes.some((type) => type === file.type)) {
@@ -79,6 +77,16 @@ export function PhotoUploader({ tagSuggestions }: PhotoUploaderProps) {
 
     return () => sidePanel.removeEventListener("change", closeDetails);
   }, []);
+
+  useEffect(() => {
+    if (!isSaving) return;
+
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+
+    window.addEventListener("beforeunload", warn);
+
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isSaving]);
 
   function addFiles(files: File[]) {
     const problems: string[] = [];
@@ -367,13 +375,13 @@ export function PhotoUploader({ tagSuggestions }: PhotoUploaderProps) {
             <div className="flex min-h-16 shrink-0 items-center gap-x-8 gap-y-3 border-t border-ink/25 pt-4 font-mono text-xs max-[500px]:min-h-0 max-[500px]:flex-col max-[500px]:items-stretch">
               <p role="status">
                 {isSaving || savedCount > 0
-                  ? `${formatCount(savedCount)} / ${formatCount(entries.length)} uploaded`
-                  : `${formatCount(entries.length)} selected`}
+                  ? `${formatNumber(savedCount)} / ${formatNumber(entries.length)} uploaded`
+                  : `${formatNumber(entries.length)} selected`}
 
                 {failedCount > 0 && (
                   <span className="text-red-700">
                     {" / "}
-                    {formatCount(failedCount)} not uploaded
+                    {formatNumber(failedCount)} not uploaded
                   </span>
                 )}
               </p>

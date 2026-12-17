@@ -2,6 +2,7 @@
 
 import { refresh, updateTag } from "next/cache";
 
+import { describeError } from "@/lib/describe-error";
 import { revalidateGallery } from "@/lib/revalidate-gallery";
 import {
   photoDetailsSchema,
@@ -58,10 +59,7 @@ export async function reorderPhotosAction(
       return { error: "The archive changed. Reload the page." };
     }
   } catch (error) {
-    console.error(
-      "Unable to reorder photos:",
-      error instanceof Error ? `${error.name} / ${error.message}` : "unknown",
-    );
+    console.error("Unable to reorder photos:", describeError(error));
 
     return { error: "Order not saved. Try again." };
   }
@@ -97,10 +95,7 @@ export async function updatePhotoAction(
       return { error: "This photograph no longer exists. Reload the page." };
     }
   } catch (error) {
-    console.error(
-      "Unable to update photo:",
-      error instanceof Error ? `${error.name} / ${error.message}` : "unknown",
-    );
+    console.error("Unable to update photo:", describeError(error));
 
     return { error: "Changes not saved. Try again." };
   }

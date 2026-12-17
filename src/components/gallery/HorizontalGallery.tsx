@@ -60,7 +60,7 @@ export function HorizontalGallery({
             type="button"
             onClick={() => scroll(-1)}
             aria-label="Previous photograph"
-            className="group flex w-full cursor-pointer flex-col text-left hover:opacity-60 max-[1050px]:max-w-56"
+            className="flex w-full cursor-pointer flex-col text-left hover:opacity-60 max-[1050px]:max-w-56"
           >
             <div className="flex w-full items-center gap-3">
               <span className="font-sans text-[min(35cqw,6rem)] leading-[0.85] font-bold tracking-[-0.07em] max-[1050px]:text-5xl max-[400px]:text-4xl">
@@ -90,7 +90,7 @@ export function HorizontalGallery({
             type="button"
             onClick={() => scroll(1)}
             aria-label="Next photograph"
-            className="group flex w-full cursor-pointer flex-col justify-self-end text-left hover:opacity-60 max-[1050px]:max-w-56"
+            className="flex w-full cursor-pointer flex-col justify-self-end text-left hover:opacity-60 max-[1050px]:max-w-56"
           >
             <span className="font-serif text-[min(28cqw,4.5rem)] leading-none italic max-[1050px]:text-4xl max-[400px]:text-3xl">
               advance

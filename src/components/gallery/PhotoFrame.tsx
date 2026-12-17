@@ -4,17 +4,12 @@ import type { Photo } from "@/types/photo";
 
 interface PhotoFrameProps {
   photo: Photo;
-  className?: string;
   onPhotoSelect: (photo: Photo) => void;
 }
 
-export function PhotoFrame({
-  photo,
-  className = "",
-  onPhotoSelect,
-}: PhotoFrameProps) {
+export function PhotoFrame({ photo, onPhotoSelect }: PhotoFrameProps) {
   return (
-    <figure className={`min-w-0 ${className}`}>
+    <figure className="min-w-0">
       <button
         type="button"
         onClick={() => onPhotoSelect(photo)}
@@ -26,7 +21,7 @@ export function PhotoFrame({
           alt={photo.alt}
           width={photo.width}
           height={photo.height}
-          sizes="(max-width: 1050px) 100vw, 50vw"
+          unoptimized
           className="block h-auto w-full"
         />
       </button>

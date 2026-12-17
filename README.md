@@ -15,6 +15,9 @@ Abra [http://localhost:3000](http://localhost:3000). A página inicial fica em `
 - `yarn build`: build de produção
 - `yarn start`: serve o build de produção
 - `yarn lint`: ESLint
+- `yarn test`: testes rápidos
+- `yarn test:e2e`: testes no navegador, com Docker
+- `yarn typecheck`: tipos do TypeScript
 
 ## Arquitetura
 
@@ -28,7 +31,8 @@ Abra [http://localhost:3000](http://localhost:3000). A página inicial fica em `
 | `src/schemas`      | Validação dos dados                      |
 | `src/lib`          | Integração com serviços externos         |
 | `src/types`        | Contratos TypeScript                     |
+| `workers/photos`   | Worker que entrega as fotografias        |
 
 As migrations ficam em `supabase/migrations`.
 
-O fluxo de upload está descrito em [docs/photo-uploads.md](docs/photo-uploads.md), e as variáveis de ambiente em `.env.example`.
+O fluxo de upload está descrito em [docs/photo-uploads.md](docs/photo-uploads.md), o Worker das fotografias em [docs/photos-worker.md](docs/photos-worker.md), os testes em [docs/tests.md](docs/tests.md), e as variáveis de ambiente em `.env.example`.

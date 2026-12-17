@@ -1,11 +1,14 @@
 import "server-only";
 
+import { photographsPerRoll } from "@/data/gallery-pagination";
+import { describeError } from "@/lib/describe-error";
+import { formatNumber } from "@/lib/format";
 import {
   deletePhotoById,
   findPhotoById,
   findPhotos,
   findPhotoTags,
-  savePhotoPositions,
+  savePhotoOrder,
   updatePhotoById,
   findPhotoPage,
 } from "@/repositories/photo.repository";
@@ -14,15 +17,15 @@ import {
   deletePhotoFile,
   deleteUpload,
 } from "@/services/storage.service";
+import type { GalleryRoll } from "@/types/gallery";
 import type {
   AdminPhoto,
-  ArchivePhoto,
+  StoredPhoto,
   Photo,
   PhotoDetails,
 } from "@/types/photo";
-import { photographsPerRoll } from "@/data/gallery-pagination";
 
-export async function getArchivePhotos(): Promise<AdminPhoto[]> {
+export async function getAdminPhotos(): Promise<AdminPhoto[]> {
   const photos = await findPhotos();
 
   return photos.map((photo) => ({
@@ -51,8 +54,8 @@ export async function getArchivePhotos(): Promise<AdminPhoto[]> {
   }));
 }
 
-function toPublicPhoto(photo: ArchivePhoto, index: number): Photo {
-  const id = String(index + 1).padStart(2, "0");
+function toPublicPhoto(photo: StoredPhoto, index: number): Photo {
+  const id = formatNumber(index + 1);
 
   return {
     id,
@@ -74,11 +77,7 @@ export async function getPublicPhotos(): Promise<Photo[]> {
   return photos.map(toPublicPhoto);
 }
 
-export async function getPublicPhotoPage(roll = 1) {
-  if (!Number.isSafeInteger(roll) || roll < 1) {
-    throw new Error("Invalid roll number.");
-  }
-
+export async function getPublicPhotoPage(roll = 1): Promise<GalleryRoll> {
   const offset = (roll - 1) * photographsPerRoll;
 
   const { photos, total } = await findPhotoPage(offset, photographsPerRoll);
@@ -86,8 +85,6 @@ export async function getPublicPhotoPage(roll = 1) {
   return {
     photos: photos.map((photo, index) => toPublicPhoto(photo, offset + index)),
     total,
-    roll,
-    hasMore: offset + photos.length < total,
   };
 }
 
@@ -96,22 +93,7 @@ export async function updatePhotoDetails(id: string, details: PhotoDetails) {
 }
 
 export async function reorderPhotos(ids: string[]) {
-  const photos = await findPhotos();
-  const photosById = new Map(photos.map((photo) => [photo.id, photo]));
-  const ordered = [...new Set(ids)].flatMap((id) => photosById.get(id) ?? []);
-
-  if (ordered.length !== photos.length || ids.length !== photos.length) {
-    return false;
-  }
-
-  const moved = ordered
-    .map((photo, index) => ({ photo, position: index + 1 }))
-    .filter(({ photo, position }) => photo.position !== position)
-    .map(({ photo, position }) => ({ ...photo, position }));
-
-  if (moved.length > 0) await savePhotoPositions(moved);
-
-  return true;
+  return savePhotoOrder(ids);
 }
 
 const simultaneousDeletions = 5;
@@ -126,12 +108,7 @@ export async function deletePhotos(ids: string[]) {
         await deletePhoto(id);
       } catch (error) {
         failedIds.push(id);
-        console.error(
-          "Unable to delete photo:",
-          error instanceof Error
-            ? `${error.name} / ${error.message}`
-            : "unknown",
-        );
+        console.error("Unable to delete photo:", describeError(error));
       }
     }
   }
@@ -153,6 +130,6 @@ async function deletePhoto(id: string) {
   }
 }
 
-export async function getArchiveTags(): Promise<string[]> {
+export async function getPhotoTags(): Promise<string[]> {
   return findPhotoTags();
 }

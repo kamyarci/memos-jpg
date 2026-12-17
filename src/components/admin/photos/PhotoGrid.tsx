@@ -20,6 +20,7 @@ import {
   OrderToolbar,
   PhotoToolbar,
 } from "@/components/admin/photos/PhotoToolbar";
+import { formatNumber } from "@/lib/format";
 import type { AdminPhoto } from "@/types/photo";
 
 interface PhotoGridProps {
@@ -258,7 +259,7 @@ export function PhotoGrid({ photos: savedPhotos, storage }: PhotoGridProps) {
                       selection?.includes(photo) ? "bg-ink text-white" : ""
                     }
                   >
-                    [{String(index + 1).padStart(2, "0")}]
+                    [{formatNumber(index + 1)}]
                   </span>
                   {!selection && (
                     <>

@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
+import { useModalDialog } from "@/hooks/use-modal-dialog";
+import { formatNumber } from "@/lib/format";
 import type { Photo } from "@/types/photo";
 
 interface LightboxProps {
@@ -13,9 +14,6 @@ interface LightboxProps {
   onClose: () => void;
   onPrevious: () => void;
   onNext: () => void;
-  label?: string;
-  details?: string;
-  children?: ReactNode;
 }
 
 export function Lightbox({
@@ -25,27 +23,8 @@ export function Lightbox({
   onClose,
   onPrevious,
   onNext,
-  label = photo.id,
-  details,
-  children,
 }: LightboxProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-
-    if (!dialog) return;
-
-    dialog.showModal();
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      dialog.close();
-      document.body.style.overflow = previousOverflow;
-    };
-  }, []);
+  const dialogRef = useModalDialog();
 
   const metadata = [photo.location, photo.camera, photo.film, photo.year]
     .filter(Boolean)
@@ -73,11 +52,10 @@ export function Lightbox({
       className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none flex-col overflow-hidden border-0 bg-paper p-8 text-ink open:flex max-[1050px]:p-6 max-[500px]:p-4"
     >
       <header className="flex items-center justify-between gap-4 font-mono text-xs">
-        <span>memos.jpg / [{label}]</span>
+        <span>memos.jpg / [{photo.id}]</span>
 
         <span aria-live="polite">
-          {String(index + 1).padStart(2, "0")} /{" "}
-          {String(total).padStart(2, "0")}
+          {formatNumber(index + 1)} / {formatNumber(total)}
         </span>
 
         <button
@@ -101,15 +79,13 @@ export function Lightbox({
         </button>
 
         <div className="relative h-full min-h-0 w-full max-[500px]:order-first max-[500px]:col-span-2">
-          {children ?? (
-            <Image
-              src={photo.src}
-              alt={photo.alt}
-              fill
-              sizes="100vw"
-              className="object-contain"
-            />
-          )}
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            fill
+            unoptimized
+            className="object-contain"
+          />
         </div>
 
         <button
@@ -124,9 +100,7 @@ export function Lightbox({
 
       <footer className="flex flex-wrap items-end justify-between gap-4 font-mono text-xs">
         <div className="min-w-0 space-y-2 break-words">
-          <p>[{label}]</p>
-
-          {details && <p className="text-muted">{details}</p>}
+          <p>[{photo.id}]</p>
 
           {metadata && <p className="text-muted">{metadata}</p>}
         </div>
