@@ -205,3 +205,17 @@ export async function deletePhotoById(id: string): Promise<boolean> {
 
   return data !== null;
 }
+
+export async function findPhotoTags(): Promise<string[]> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase.from("photos").select("tags");
+
+  if (error) {
+    throw new Error("Unable to load tags.", { cause: error });
+  }
+
+  return [...new Set(data.flatMap((photo) => photo.tags))].sort((a, b) =>
+    a.localeCompare(b),
+  );
+}

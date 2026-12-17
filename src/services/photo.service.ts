@@ -4,6 +4,7 @@ import {
   deletePhotoById,
   findPhotoById,
   findPhotos,
+  findPhotoTags,
   findPublishedPhotos,
   savePhotoPositions,
   updatePhotoById,
@@ -220,4 +221,8 @@ async function unpublish(photo: ArchivePhoto) {
   }
 
   return updated;
+}
+
+export async function getArchiveTags(): Promise<string[]> {
+  return findPhotoTags();
 }

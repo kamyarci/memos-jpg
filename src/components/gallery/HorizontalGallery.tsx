@@ -82,7 +82,7 @@ export function HorizontalGallery({
             </div>
 
             <span className="self-end font-serif text-5xl leading-[0.85] italic lg:text-6xl xl:text-7xl 2xl:text-8xl">
-              wind.
+              wind
             </span>
           </button>
 

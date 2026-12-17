@@ -126,7 +126,7 @@ export function PhotoIndex({ photos }: PhotoIndexProps) {
         <span>{photos.length} photographs</span>
       </div>
 
-      <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 xl:grid-cols-4">
         {albums.map((album) => {
           const cover = album.photos[0];
 
@@ -142,7 +142,7 @@ export function PhotoIndex({ photos }: PhotoIndexProps) {
                   src={cover.src}
                   alt={cover.alt}
                   fill
-                  sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw"
+                  sizes="(max-width: 639px) 50vw, (max-width: 1279px) 33vw, 25vw"
                   className="object-cover transition-opacity group-hover:opacity-80"
                 />
               </div>

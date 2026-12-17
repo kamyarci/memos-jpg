@@ -52,7 +52,11 @@ function getDetails(form: FormData, prefix: string) {
   return details;
 }
 
-export function PhotoUploader() {
+interface PhotoUploaderProps {
+  tagSuggestions: string[];
+}
+
+export function PhotoUploader({ tagSuggestions }: PhotoUploaderProps) {
   const [entries, setEntries] = useState<UploadEntry[]>([]);
   const [refused, setRefused] = useState<string[]>([]);
   const [isDragging, setIsDragging] = useState(false);
@@ -349,6 +353,7 @@ export function PhotoUploader() {
                 ref={detailsRef}
                 entries={entries}
                 selected={selected}
+                tagSuggestions={tagSuggestions}
                 action={saveButton}
                 onClose={() => detailsRef.current?.close()}
                 onNavigate={navigate}

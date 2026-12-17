@@ -16,6 +16,7 @@ interface UploadDetailsProps {
   ref: Ref<HTMLDialogElement>;
   entries: UploadEntry[];
   selected: UploadEntry;
+  tagSuggestions: string[];
   action: ReactNode;
   onClose: () => void;
   onNavigate: (direction: number) => void;
@@ -27,6 +28,7 @@ export function UploadDetails({
   ref,
   entries,
   selected,
+  tagSuggestions,
   action,
   onClose,
   onNavigate,
@@ -131,7 +133,10 @@ export function UploadDetails({
           >
             <legend className="sr-only">Details of {entry.file.name}</legend>
 
-            <PhotoDetailsFields namePrefix={`${entry.key}.`} />
+            <PhotoDetailsFields
+              namePrefix={`${entry.key}.`}
+              tagSuggestions={tagSuggestions}
+            />
           </fieldset>
         ))}
       </div>
