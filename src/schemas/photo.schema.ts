@@ -23,6 +23,30 @@ export const photoIdsSchema = z
 
 export const photoOrderSchema = z.array(photoIdSchema).min(1).max(1000);
 
+export const photoTagsSchema = z.preprocess(
+  (value) => {
+    if (value === undefined || value === null) return [];
+
+    if (typeof value === "string") {
+      return value
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter(Boolean);
+    }
+
+    return value;
+  },
+  z
+    .array(
+      z
+        .string()
+        .transform((tag) => tag.trim().toLowerCase().replace(/\s+/g, " "))
+        .pipe(z.string().min(1).max(40, "Use up to 40 characters per tag.")),
+    )
+    .max(12, "Use up to 12 tags.")
+    .transform((tags) => [...new Set(tags)]),
+);
+
 export const photoDetailsSchema = z
   .object({
     alt: z.string().trim().max(300).default(""),
@@ -32,6 +56,7 @@ export const photoDetailsSchema = z
     location: optionalText(200),
     takenYear: optionalInteger(1826, 2100),
     takenMonth: optionalInteger(1, 12),
+    tags: photoTagsSchema,
   })
   .refine(
     ({ takenYear, takenMonth }) => takenMonth === null || takenYear !== null,

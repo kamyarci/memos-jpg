@@ -9,6 +9,7 @@ export interface Photo {
   camera?: string;
   film?: string;
   description?: string;
+  tags?: string[];
 }
 
 export interface PhotoDetails {
@@ -19,6 +20,7 @@ export interface PhotoDetails {
   location: string | null;
   takenYear: number | null;
   takenMonth: number | null;
+  tags: string[];
 }
 
 export interface ArchivePhoto extends PhotoDetails {
@@ -34,6 +36,7 @@ export interface ArchivePhoto extends PhotoDetails {
 }
 
 export interface AdminPhoto extends Photo {
+  details: PhotoDetails;
   isPublished: boolean;
   sizeBytes: number;
   format: string;

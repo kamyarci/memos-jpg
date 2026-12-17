@@ -12,6 +12,7 @@ interface AdminLightboxProps {
   index: number;
   total: number;
   onClose: () => void;
+  onEdit: () => void;
   onPrevious: () => void;
   onNext: () => void;
 }
@@ -21,6 +22,7 @@ export function AdminLightbox({
   index,
   total,
   onClose,
+  onEdit,
   onPrevious,
   onNext,
 }: AdminLightboxProps) {
@@ -102,6 +104,14 @@ export function AdminLightbox({
             <p>
               {photo.width} × {photo.height} / {photo.format} /{" "}
               {formatBytes(photo.sizeBytes)}
+              {" / "}
+              <button
+                type="button"
+                onClick={onEdit}
+                className="-my-2 cursor-pointer py-2 underline underline-offset-4 hover:opacity-50"
+              >
+                edit details
+              </button>
             </p>
 
             <p className="text-muted">

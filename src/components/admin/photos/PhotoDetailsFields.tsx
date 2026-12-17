@@ -2,6 +2,9 @@
 
 import { useId, useState, type ComponentProps } from "react";
 
+import { TagsField } from "@/components/admin/photos/TagsField";
+import type { PhotoDetails } from "@/types/photo";
+
 const fieldClass =
   "w-full border border-ink/25 bg-transparent px-3 py-2 font-sans text-sm outline-none focus:border-ink";
 
@@ -34,11 +37,17 @@ function TextField({ label, ...props }: TextFieldProps) {
 }
 
 interface PhotoDetailsFieldsProps {
-  namePrefix: string;
+  namePrefix?: string;
+  details?: PhotoDetails;
+  tagSuggestions?: string[];
 }
 
-export function PhotoDetailsFields({ namePrefix }: PhotoDetailsFieldsProps) {
-  const [month, setMonth] = useState("");
+export function PhotoDetailsFields({
+  namePrefix = "",
+  details,
+  tagSuggestions,
+}: PhotoDetailsFieldsProps) {
+  const [month, setMonth] = useState(String(details?.takenMonth ?? ""));
   const altHintId = useId();
 
   return (
@@ -67,16 +76,36 @@ export function PhotoDetailsFields({ namePrefix }: PhotoDetailsFieldsProps) {
         min={1826}
         max={2100}
         required={month !== ""}
+        defaultValue={details?.takenYear ?? ""}
       />
 
-      <TextField label="camera" name={`${namePrefix}camera`} maxLength={120} />
-      <TextField label="film" name={`${namePrefix}film`} maxLength={120} />
+      <TextField
+        label="camera"
+        name={`${namePrefix}camera`}
+        defaultValue={details?.camera ?? ""}
+        maxLength={120}
+      />
+      <TextField
+        label="film"
+        name={`${namePrefix}film`}
+        defaultValue={details?.film ?? ""}
+        maxLength={120}
+      />
 
       <div className="col-span-2">
         <TextField
           label="location"
           name={`${namePrefix}location`}
+          defaultValue={details?.location ?? ""}
           maxLength={200}
+        />
+      </div>
+
+      <div className="col-span-2">
+        <TagsField
+          name={`${namePrefix}tags`}
+          defaultTags={details?.tags}
+          suggestions={tagSuggestions}
         />
       </div>
 
@@ -84,6 +113,7 @@ export function PhotoDetailsFields({ namePrefix }: PhotoDetailsFieldsProps) {
         <TextField
           label="alternative text"
           name={`${namePrefix}alt`}
+          defaultValue={details?.alt}
           maxLength={300}
           aria-describedby={altHintId}
         />
@@ -96,6 +126,7 @@ export function PhotoDetailsFields({ namePrefix }: PhotoDetailsFieldsProps) {
         description
         <textarea
           name={`${namePrefix}description`}
+          defaultValue={details?.description ?? ""}
           maxLength={2000}
           rows={3}
           className={fieldClass}

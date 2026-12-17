@@ -1,5 +1,3 @@
-// Mirrors the database schema in the format of `supabase gen types typescript`,
-// so this file can be replaced by the generated one.
 export type Database = {
   public: {
     Tables: {
@@ -22,6 +20,7 @@ export type Database = {
           is_published: boolean;
           created_at: string;
           updated_at: string;
+          tags: string[];
         };
         Insert: {
           id?: string;
@@ -41,6 +40,7 @@ export type Database = {
           is_published?: boolean;
           created_at?: string;
           updated_at?: string;
+          tags?: string[];
         };
         Update: {
           id?: string;
@@ -60,6 +60,7 @@ export type Database = {
           is_published?: boolean;
           created_at?: string;
           updated_at?: string;
+          tags?: string[];
         };
         Relationships: [];
       };

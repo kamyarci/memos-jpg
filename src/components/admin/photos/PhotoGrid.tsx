@@ -12,6 +12,7 @@ import {
 
 import { reorderPhotosAction } from "@/actions/photo.actions";
 import { AdminLightbox } from "@/components/admin/photos/AdminLightbox";
+import { PhotoEditor } from "@/components/admin/photos/PhotoEditor";
 import { PhotoPagination } from "@/components/admin/photos/PhotoPagination";
 import {
   OrderToolbar,
@@ -41,8 +42,21 @@ function applyOrder(photos: AdminPhoto[], ids: string[] | null) {
   );
 }
 
+function getUsedTags(photos: AdminPhoto[]) {
+  const uses = new Map<string, number>();
+
+  for (const tag of photos.flatMap(({ details }) => details.tags)) {
+    uses.set(tag, (uses.get(tag) ?? 0) + 1);
+  }
+
+  return [...uses]
+    .sort(([a, usesA], [b, usesB]) => usesB - usesA || a.localeCompare(b))
+    .map(([tag]) => tag);
+}
+
 export function PhotoGrid({ photos: savedPhotos }: PhotoGridProps) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [requestedPage, setRequestedPage] = useState(0);
   const [checkedIds, setCheckedIds] = useState<string[] | null>(null);
   const [newOrder, setNewOrder] = useState<string[] | null>(null);
@@ -62,6 +76,8 @@ export function PhotoGrid({ photos: savedPhotos }: PhotoGridProps) {
 
   const openIndex = photos.findIndex(({ id }) => id === openId);
   const openPhoto = photos[openIndex];
+  const editingIndex = photos.findIndex(({ id }) => id === editingId);
+  const editingPhoto = photos[editingIndex];
   const selection =
     checkedIds && photos.filter(({ id }) => checkedIds.includes(id));
 
@@ -224,6 +240,32 @@ export function PhotoGrid({ photos: savedPhotos }: PhotoGridProps) {
                     [{String(index + 1).padStart(2, "0")}]
                   </span>{" "}
                   <span className="text-muted">{getStatus(photo)}</span>
+                  {!selection && (
+                    <>
+                      {" "}
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(photo.id)}
+                        aria-label="Edit photograph"
+                        className="cursor-pointer text-muted transition-colors hover:text-ink"
+                      >
+                        <svg
+                          width={12}
+                          height={12}
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={1}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M4 9.5L9.5 4Q11 2.5 12.5 4L13 4.5Q14 5.5 12.5 7L7 12.5L3 13.5Z" />
+                          <path d="M8.8 4.7L11.8 7.7" />
+                        </svg>
+                      </button>
+                    </>
+                  )}
                 </p>
               </li>
             );
@@ -244,8 +286,19 @@ export function PhotoGrid({ photos: savedPhotos }: PhotoGridProps) {
           index={openIndex}
           total={photos.length}
           onClose={() => setOpenId(null)}
+          onEdit={() => setEditingId(openPhoto.id)}
           onPrevious={() => navigatePhoto(-1)}
           onNext={() => navigatePhoto(1)}
+        />
+      )}
+
+      {editingPhoto && (
+        <PhotoEditor
+          key={editingPhoto.id}
+          photo={editingPhoto}
+          index={editingIndex}
+          tagSuggestions={getUsedTags(photos)}
+          onClose={() => setEditingId(null)}
         />
       )}
     </>

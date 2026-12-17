@@ -33,6 +33,7 @@ function toPhoto(row: PhotoRow): ArchivePhoto {
     isPublished: row.is_published,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    tags: row.tags,
   };
 }
 
@@ -52,6 +53,7 @@ function toUpdate(changes: PhotoChanges): PhotoUpdate {
     position: changes.position,
     is_published: changes.isPublished,
     updated_at: new Date().toISOString(),
+    tags: changes.tags,
   };
 }
 
@@ -105,7 +107,6 @@ export async function findPhotoById(id: string): Promise<ArchivePhoto | null> {
 export async function insertPhoto(photo: NewPhoto): Promise<ArchivePhoto> {
   const supabase = await createClient();
 
-  // A new photo goes to the end, so it never shifts the order already chosen.
   const { data: last, error: lastError } = await supabase
     .from("photos")
     .select("position")
@@ -134,6 +135,7 @@ export async function insertPhoto(photo: NewPhoto): Promise<ArchivePhoto> {
       taken_month: photo.takenMonth,
       position: (last?.position ?? 0) + 1,
       is_published: false,
+      tags: photo.tags,
     })
     .select("*")
     .single();
@@ -145,10 +147,6 @@ export async function insertPhoto(photo: NewPhoto): Promise<ArchivePhoto> {
   return toPhoto(data);
 }
 
-/**
- * Saves every position in a single statement, so the order is never left half
- * changed. The other columns are only there because an upsert requires them.
- */
 export async function savePhotoPositions(photos: ArchivePhoto[]) {
   const supabase = await createClient();
 

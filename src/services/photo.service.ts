@@ -52,6 +52,17 @@ export async function getArchivePhotos(): Promise<AdminPhoto[]> {
       isPublished: photo.isPublished,
       sizeBytes: photo.sizeBytes,
       format: photo.storageKey.split(".").at(-1) ?? "",
+      tags: photo.tags,
+      details: {
+        alt: photo.alt,
+        description: photo.description,
+        camera: photo.camera,
+        film: photo.film,
+        location: photo.location,
+        takenYear: photo.takenYear,
+        takenMonth: photo.takenMonth,
+        tags: photo.tags,
+      },
     })),
   );
 }
@@ -72,6 +83,7 @@ export async function getPublishedPhotos(): Promise<Photo[]> {
       location: photo.location ?? undefined,
       camera: photo.camera ?? undefined,
       film: photo.film ?? undefined,
+      tags: photo.tags,
     };
   });
 }
