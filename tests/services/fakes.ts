@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-import type { NewPhoto } from "@/repositories/photo.repository";
+import type { NewPhoto } from "@/types/photo-repository";
 import type { PhotoDetails } from "@/types/photo";
 
 export const photoId = "4dd4af79-8b26-4ee9-b06d-058a3ad6460e";

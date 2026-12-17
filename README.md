@@ -30,8 +30,12 @@ Abra [http://localhost:3000](http://localhost:3000). A página inicial fica em `
 | `src/repositories` | Consultas e persistência no banco        |
 | `src/schemas`      | Validação dos dados                      |
 | `src/lib`          | Integração com serviços externos         |
-| `src/types`        | Contratos TypeScript                     |
+| `src/hooks`        | Comportamento reutilizado na interface   |
+| `src/data`         | Constantes e regras compartilhadas       |
+| `src/types`        | Contratos TypeScript, por domínio        |
 | `workers/photos`   | Worker que entrega as fotografias        |
+
+Componentes não declaram `interface` nem `type`: os tipos ficam em `src/types`, e o ESLint recusa o contrário. Importações só de tipo usam `import type`.
 
 As migrations ficam em `supabase/migrations`.
 

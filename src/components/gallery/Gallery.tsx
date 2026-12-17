@@ -9,24 +9,10 @@ import { GalleryToolbar } from "@/components/gallery/GalleryToolbar";
 import { Lightbox } from "@/components/gallery/Lightbox";
 import { RollNavigation } from "@/components/gallery/RollNavigation";
 import { photographsPerRoll } from "@/data/gallery-pagination";
-
 import { formatNumber } from "@/lib/format";
-import type { GalleryRoll, GalleryView } from "@/types/gallery";
+import { fetchRoll } from "@/lib/gallery/client";
+import type { GalleryRoll, GalleryView, GalleryProps } from "@/types/gallery";
 import type { Photo } from "@/types/photo";
-
-interface GalleryProps {
-  initialRoll: GalleryRoll;
-}
-
-async function fetchRoll(roll: number): Promise<GalleryRoll> {
-  const response = await fetch(`/api/gallery/${roll}`);
-
-  if (!response.ok) {
-    throw new Error("Unable to load photographs.");
-  }
-
-  return response.json();
-}
 
 export function Gallery({ initialRoll }: GalleryProps) {
   const [view, setView] = useState<GalleryView>("editorial");

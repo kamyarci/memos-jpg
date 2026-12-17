@@ -1,8 +1,4 @@
-export interface UploadedPhoto {
-  sizeBytes: number;
-  width: number;
-  height: number;
-}
+import type { UploadedPhoto } from "@/types/uploads";
 
 export class UploadError extends Error {
   constructor(

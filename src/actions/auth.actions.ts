@@ -5,10 +5,7 @@ import { redirect } from "next/navigation";
 import { describeError } from "@/lib/describe-error";
 import { requireEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
-
-export type LoginState = {
-  error: string;
-};
+import type { LoginState } from "@/types/auth";
 
 export async function login(
   _previousState: LoginState,

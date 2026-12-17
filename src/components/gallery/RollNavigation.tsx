@@ -1,13 +1,5 @@
 import { formatNumber } from "@/lib/format";
-
-interface RollNavigationProps {
-  roll: number;
-  loaded: number;
-  total: number;
-  hasMore: boolean;
-  isLoading: boolean;
-  onAdvance: () => void;
-}
+import type { RollNavigationProps } from "@/types/gallery";
 
 export function RollNavigation({
   roll,

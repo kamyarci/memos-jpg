@@ -1,9 +1,5 @@
 import { photosPerDeletion } from "@/data/deletion-rules";
-
-interface DeletionResult {
-  error?: string;
-  failedIds: string[];
-}
+import type { DeletionResult } from "@/types/photo";
 
 export async function deleteInBatches(
   ids: string[],

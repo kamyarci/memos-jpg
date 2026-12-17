@@ -1,25 +1,16 @@
 "use client";
 
-import { useRef, type MouseEvent } from "react";
+import { useRef } from "react";
+import type { MouseEvent } from "react";
 import { X } from "lucide-react";
 
 import { ZoomableImage } from "@/components/admin/photos/ZoomableImage";
 import { useModalDialog } from "@/hooks/use-modal-dialog";
 import { formatBytes, formatNumber } from "@/lib/format";
-import type { AdminPhoto } from "@/types/photo";
+import type { AdminLightboxProps } from "@/types/admin/viewer";
 
 const isOutside = ({ target, currentTarget }: MouseEvent) =>
   target === currentTarget || target === currentTarget.firstElementChild;
-
-interface AdminLightboxProps {
-  photo: AdminPhoto;
-  index: number;
-  total: number;
-  onClose: () => void;
-  onEdit: () => void;
-  onPrevious: () => void;
-  onNext: () => void;
-}
 
 export function AdminLightbox({
   photo,

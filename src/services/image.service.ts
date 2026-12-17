@@ -3,6 +3,7 @@ import "server-only";
 import sharp from "sharp";
 
 import { optimizedPhotoBytes } from "@/data/storage-limits";
+import { formatStorage } from "@/lib/format";
 
 const acceptedFormats = new Set(["jpeg", "png", "webp"]);
 const maxInputPixels = 100_000_000;
@@ -55,7 +56,9 @@ export async function optimizeImage(input: Uint8Array) {
     });
 
   if (data.byteLength > optimizedPhotoBytes) {
-    throw new InvalidImageError("The optimized image is larger than 3 MB.");
+    throw new InvalidImageError(
+      `The optimized image is larger than ${formatStorage(optimizedPhotoBytes)}.`,
+    );
   }
 
   return {

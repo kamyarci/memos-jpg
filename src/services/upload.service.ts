@@ -5,11 +5,8 @@ import { randomUUID } from "node:crypto";
 import { maxStorageBytes, optimizedPhotoBytes } from "@/data/storage-limits";
 import { maxUploadBytes } from "@/data/upload-rules";
 import { describeError } from "@/lib/describe-error";
-import {
-  findPhotoById,
-  insertPhoto,
-  type NewPhoto,
-} from "@/repositories/photo.repository";
+import { formatStorage } from "@/lib/format";
+import { findPhotoById, insertPhoto } from "@/repositories/photo.repository";
 import { reserveUpload, settleUpload } from "@/repositories/upload.repository";
 import { InvalidImageError, optimizeImage } from "@/services/image.service";
 import {
@@ -23,6 +20,7 @@ import {
   savePhotoFile,
 } from "@/services/storage.service";
 import type { StoredPhoto, PhotoDetails } from "@/types/photo";
+import type { NewPhoto } from "@/types/photo-repository";
 
 export class UploadRejectedError extends Error {}
 
@@ -32,7 +30,7 @@ export async function prepareUpload(contentType: string, size: number) {
 
   if (!(await reserveUpload(id, size + optimizedPhotoBytes, availableBytes))) {
     throw new UploadRejectedError(
-      "The storage limit of 9 GB was reached. Delete photographs to free space.",
+      `The storage limit of ${formatStorage(maxStorageBytes)} was reached. Delete photographs to free space.`,
     );
   }
 

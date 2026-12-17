@@ -5,13 +5,7 @@ import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 
 import { logout } from "@/actions/auth.actions";
-
-const navigation = [
-  {
-    label: "photographs",
-    href: "/admin/photos",
-  },
-];
+import { adminNavigation } from "@/data/navigation";
 
 export function AdminHeader() {
   const pathname = usePathname();
@@ -29,7 +23,7 @@ export function AdminHeader() {
         aria-label="Admin navigation"
         className="flex items-center gap-7 text-sm max-[500px]:col-span-2 max-[500px]:row-start-2"
       >
-        {navigation.map(({ label, href }) => {
+        {adminNavigation.map(({ label, href }) => {
           const isActive = pathname === href || pathname.startsWith(`${href}/`);
 
           return (

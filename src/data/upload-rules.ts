@@ -5,3 +5,4 @@ export const acceptedImageTypes = [
 ] as const;
 
 export const maxUploadBytes = 40 * 1024 * 1024;
+export const simultaneousUploads = 2;

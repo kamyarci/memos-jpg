@@ -1,13 +1,7 @@
 import { LayoutGrid, Grid3X3 } from "lucide-react";
 
 import { formatNumber } from "@/lib/format";
-import type { GalleryView } from "@/types/gallery";
-
-interface GalleryToolbarProps {
-  photoCount: number;
-  view: GalleryView;
-  onViewChange: (view: GalleryView) => void;
-}
+import type { GalleryToolbarProps } from "@/types/gallery";
 
 export function GalleryToolbar({
   photoCount,

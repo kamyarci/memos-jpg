@@ -1,11 +1,6 @@
 import Image from "next/image";
 
-import type { Photo } from "@/types/photo";
-
-interface PhotoFrameProps {
-  photo: Photo;
-  onPhotoSelect: (photo: Photo) => void;
-}
+import type { PhotoFrameProps } from "@/types/gallery";
 
 export function PhotoFrame({ photo, onPhotoSelect }: PhotoFrameProps) {
   return (

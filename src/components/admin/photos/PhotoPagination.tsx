@@ -1,11 +1,5 @@
 import { formatNumber } from "@/lib/format";
-
-interface PhotoPaginationProps {
-  page: number;
-  pageCount: number;
-  onPageChange: (page: number) => void;
-  onDragToPage: (page: number) => void;
-}
+import type { PhotoPaginationProps } from "@/types/admin/photos";
 
 const buttonClass =
   "-mx-2 -my-3 cursor-pointer px-2 py-3 text-muted hover:text-ink disabled:pointer-events-none disabled:opacity-30";

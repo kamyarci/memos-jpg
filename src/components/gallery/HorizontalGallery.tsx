@@ -3,12 +3,7 @@
 import { useRef } from "react";
 
 import { PhotoFrame } from "@/components/gallery/PhotoFrame";
-import type { Photo } from "@/types/photo";
-
-interface HorizontalGalleryProps {
-  photos: Photo[];
-  onPhotoSelect: (photo: Photo) => void;
-}
+import type { HorizontalGalleryProps } from "@/types/gallery";
 
 export function HorizontalGallery({
   photos,

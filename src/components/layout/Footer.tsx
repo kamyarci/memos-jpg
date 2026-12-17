@@ -1,4 +1,5 @@
 import { SecretFilmStrip } from "@/components/layout/SecretFilmStrip";
+import { perforationClass, perforations } from "@/data/film-strip";
 
 export function Footer() {
   return (
@@ -22,11 +23,8 @@ export function Footer() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-2 flex justify-center gap-4 overflow-hidden opacity-65"
         >
-          {Array.from({ length: 100 }, (_, index) => (
-            <span
-              key={index}
-              className="h-3 w-6 shrink-0 rounded-[3px] bg-paper"
-            />
+          {Array.from({ length: perforations }, (_, index) => (
+            <span key={index} className={perforationClass} />
           ))}
         </div>
 

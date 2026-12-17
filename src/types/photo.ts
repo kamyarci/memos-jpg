@@ -35,3 +35,8 @@ export interface AdminPhoto extends Photo {
   sizeBytes: number;
   format: string;
 }
+
+export interface DeletionResult {
+  error?: string;
+  failedIds: string[];
+}

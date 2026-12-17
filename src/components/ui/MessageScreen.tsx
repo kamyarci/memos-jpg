@@ -1,9 +1,4 @@
-import type { ReactNode } from "react";
-
-interface MessageScreenProps {
-  title: string;
-  children: ReactNode;
-}
+import type { MessageScreenProps } from "@/types/layout";
 
 export function MessageScreen({ title, children }: MessageScreenProps) {
   return (

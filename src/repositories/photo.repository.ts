@@ -2,14 +2,8 @@ import "server-only";
 
 import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
-import type { Database } from "@/types/database";
 import type { StoredPhoto, PhotoDetails } from "@/types/photo";
-
-type PhotoRow = Database["public"]["Tables"]["photos"]["Row"];
-type PhotoUpdate = Database["public"]["Tables"]["photos"]["Update"];
-
-export type NewPhoto = PhotoDetails &
-  Pick<StoredPhoto, "id" | "storageKey" | "width" | "height" | "sizeBytes">;
+import type { NewPhoto, PhotoRow, PhotoUpdate } from "@/types/photo-repository";
 
 function toPhoto(row: PhotoRow): StoredPhoto {
   return {

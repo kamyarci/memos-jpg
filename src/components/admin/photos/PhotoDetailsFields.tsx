@@ -1,31 +1,21 @@
 "use client";
 
-import { useId, useState, type ComponentProps } from "react";
+import { useId, useState } from "react";
 
 import { TagsField } from "@/components/admin/photos/TagsField";
-import type { PhotoDetails } from "@/types/photo";
+import { months } from "@/data/months";
+import {
+  maxTakenYear,
+  minTakenYear,
+  photoTextLimits,
+} from "@/data/photo-rules";
+import type {
+  PhotoDetailsFieldsProps,
+  TextFieldProps,
+} from "@/types/admin/photos";
 
 const fieldClass =
   "w-full border border-ink/25 bg-transparent px-3 py-2 font-sans text-sm outline-none max-[1050px]:text-base focus:border-ink";
-
-const months = [
-  "january",
-  "february",
-  "march",
-  "april",
-  "may",
-  "june",
-  "july",
-  "august",
-  "september",
-  "october",
-  "november",
-  "december",
-];
-
-interface TextFieldProps extends ComponentProps<"input"> {
-  label: string;
-}
 
 function TextField({ label, ...props }: TextFieldProps) {
   return (
@@ -34,12 +24,6 @@ function TextField({ label, ...props }: TextFieldProps) {
       <input className={fieldClass} {...props} />
     </label>
   );
-}
-
-interface PhotoDetailsFieldsProps {
-  namePrefix?: string;
-  details?: PhotoDetails;
-  tagSuggestions?: string[];
 }
 
 export function PhotoDetailsFields({
@@ -73,8 +57,8 @@ export function PhotoDetailsFields({
         label={month ? "year (required)" : "year"}
         name={`${namePrefix}takenYear`}
         type="number"
-        min={1826}
-        max={2100}
+        min={minTakenYear}
+        max={maxTakenYear}
         required={month !== ""}
         defaultValue={details?.takenYear ?? ""}
       />
@@ -83,13 +67,13 @@ export function PhotoDetailsFields({
         label="camera"
         name={`${namePrefix}camera`}
         defaultValue={details?.camera ?? ""}
-        maxLength={120}
+        maxLength={photoTextLimits.camera}
       />
       <TextField
         label="film"
         name={`${namePrefix}film`}
         defaultValue={details?.film ?? ""}
-        maxLength={120}
+        maxLength={photoTextLimits.film}
       />
 
       <div className="col-span-2">
@@ -97,7 +81,7 @@ export function PhotoDetailsFields({
           label="location"
           name={`${namePrefix}location`}
           defaultValue={details?.location ?? ""}
-          maxLength={200}
+          maxLength={photoTextLimits.location}
         />
       </div>
 
@@ -114,7 +98,7 @@ export function PhotoDetailsFields({
           label="alternative text"
           name={`${namePrefix}alt`}
           defaultValue={details?.alt}
-          maxLength={300}
+          maxLength={photoTextLimits.alt}
           aria-describedby={altHintId}
         />
         <span id={altHintId} className="text-muted">
@@ -127,7 +111,7 @@ export function PhotoDetailsFields({
         <textarea
           name={`${namePrefix}description`}
           defaultValue={details?.description ?? ""}
-          maxLength={2000}
+          maxLength={photoTextLimits.description}
           rows={3}
           className={fieldClass}
         />

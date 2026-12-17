@@ -1,28 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import type { ReactNode, Ref } from "react";
 import { X } from "lucide-react";
 
 import { PhotoDetailsFields } from "@/components/admin/photos/PhotoDetailsFields";
 import { formatBytes, formatNumber } from "@/lib/format";
-import {
-  getStatusLabel,
-  isEditable,
-  type UploadEntry,
-} from "@/lib/uploads/entry";
-
-interface UploadDetailsProps {
-  ref: Ref<HTMLDialogElement>;
-  entries: UploadEntry[];
-  selected: UploadEntry;
-  tagSuggestions: string[];
-  action: ReactNode;
-  onClose: () => void;
-  onNavigate: (direction: number) => void;
-  onRemove: (entry: UploadEntry) => void;
-  onInvalid: (entry: UploadEntry) => void;
-}
+import { getStatusLabel, isEditable } from "@/lib/uploads/entry";
+import type { UploadDetailsProps } from "@/types/admin/uploads";
 
 export function UploadDetails({
   ref,

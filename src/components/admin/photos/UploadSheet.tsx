@@ -5,19 +5,8 @@ import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 
 import { formatNumber } from "@/lib/format";
-import {
-  getStatusLabel,
-  isEditable,
-  type UploadEntry,
-} from "@/lib/uploads/entry";
-
-interface UploadFrameProps {
-  entry: UploadEntry;
-  number: string;
-  isSelected: boolean;
-  onSelect: () => void;
-  onRemove: () => void;
-}
+import { getStatusLabel, isEditable } from "@/lib/uploads/entry";
+import type { UploadFrameProps, UploadSheetProps } from "@/types/admin/uploads";
 
 function UploadFrame({
   entry,
@@ -75,13 +64,6 @@ function UploadFrame({
       </p>
     </li>
   );
-}
-
-interface UploadSheetProps {
-  entries: UploadEntry[];
-  selectedKey: string;
-  onSelect: (entry: UploadEntry) => void;
-  onRemove: (entry: UploadEntry) => void;
 }
 
 export function UploadSheet({

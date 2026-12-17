@@ -1,16 +1,4 @@
-import type { UploadedPhoto } from "@/lib/uploads/client";
-
-export interface UploadEntry {
-  key: string;
-  file: File;
-  previewUrl: string;
-  status:
-    "ready" | "waiting" | "sending" | "optimizing" | "uploaded" | "failed";
-  progress: number;
-  error?: string;
-  uploadId?: string;
-  result?: UploadedPhoto;
-}
+import type { UploadEntry } from "@/types/uploads";
 
 const statusLabels: Record<UploadEntry["status"], string> = {
   ready: "ready",

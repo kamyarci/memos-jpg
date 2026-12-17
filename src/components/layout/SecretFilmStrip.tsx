@@ -3,11 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-const perforations = 100;
+import { perforationClass, perforations } from "@/data/film-strip";
+
 const requiredClicks = 3;
 const clickInterval = 1500;
-
-const perforationClass = "h-3 w-6 shrink-0 rounded-[3px] bg-paper";
 
 export function SecretFilmStrip() {
   const router = useRouter();

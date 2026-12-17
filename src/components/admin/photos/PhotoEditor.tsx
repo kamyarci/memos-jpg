@@ -1,30 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import {
-  useEffect,
-  useRef,
-  useState,
-  useTransition,
-  type SubmitEvent,
-} from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import type { SubmitEvent } from "react";
 import { X } from "lucide-react";
 
 import { updatePhotoAction } from "@/actions/photo.actions";
 import { PhotoDetailsFields } from "@/components/admin/photos/PhotoDetailsFields";
 import { useModalDialog } from "@/hooks/use-modal-dialog";
 import { formatNumber } from "@/lib/format";
-import type { AdminPhoto } from "@/types/photo";
+import type { PhotoEditorProps } from "@/types/admin/photos";
 
 const getValues = (form: HTMLFormElement | null) =>
   form ? JSON.stringify([...new FormData(form)]) : "";
-
-interface PhotoEditorProps {
-  photo: AdminPhoto;
-  index: number;
-  tagSuggestions: string[];
-  onClose: () => void;
-}
 
 export function PhotoEditor({
   photo,

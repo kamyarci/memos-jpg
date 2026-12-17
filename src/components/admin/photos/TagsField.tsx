@@ -1,17 +1,13 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
 import { X } from "lucide-react";
 
 import { maxTagLength, maxTags, normalizeTag } from "@/data/tag-rules";
+import type { TagsFieldProps } from "@/types/admin/photos";
 
 const visibleSuggestions = 8;
-
-interface TagsFieldProps {
-  name: string;
-  defaultTags?: string[];
-  suggestions?: string[];
-}
 
 export function TagsField({
   name,

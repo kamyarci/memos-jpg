@@ -5,16 +5,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
 import { useModalDialog } from "@/hooks/use-modal-dialog";
 import { formatNumber } from "@/lib/format";
-import type { Photo } from "@/types/photo";
-
-interface LightboxProps {
-  photo: Photo;
-  index: number;
-  total: number;
-  onClose: () => void;
-  onPrevious: () => void;
-  onNext: () => void;
-}
+import type { LightboxProps } from "@/types/gallery";
 
 export function Lightbox({
   photo,

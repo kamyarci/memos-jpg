@@ -4,33 +4,9 @@ import { HorizontalGallery } from "@/components/gallery/HorizontalGallery";
 import { PhotoFrame } from "@/components/gallery/PhotoFrame";
 import { EditorialText } from "@/components/typography/EditorialText";
 import { getEditorialRows } from "@/data/editorial-layout";
+import { getColumns } from "@/lib/gallery/columns";
+import type { EditorialGridProps, EditorialItem } from "@/types/gallery";
 import type { Photo } from "@/types/photo";
-
-interface EditorialGridProps {
-  photos: Photo[];
-  onPhotoSelect: (photo: Photo) => void;
-}
-
-type EditorialItem = Photo | "intro" | "note" | null;
-
-const emptyRatio = 1.5;
-
-function getColumns(items: EditorialItem[]) {
-  if (items.length === 1) return "minmax(0, 1fr)";
-
-  return items
-    .map((item) => {
-      const ratio =
-        item === null
-          ? emptyRatio
-          : typeof item === "string"
-            ? 0.95
-            : item.width / item.height;
-
-      return `minmax(0, ${ratio}fr)`;
-    })
-    .join(" ");
-}
 
 export function EditorialGrid({ photos, onPhotoSelect }: EditorialGridProps) {
   const photosById = new Map(photos.map((photo) => [photo.id, photo]));

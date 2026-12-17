@@ -1,58 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type DragEvent,
-  type SubmitEvent,
-} from "react";
+import { useEffect, useRef, useState } from "react";
+import type { DragEvent, SubmitEvent } from "react";
 import { flushSync } from "react-dom";
 
 import { UploadDetails } from "@/components/admin/photos/UploadDetails";
 import { UploadSheet } from "@/components/admin/photos/UploadSheet";
-import { acceptedImageTypes, maxUploadBytes } from "@/data/upload-rules";
+import { sidePanelQuery } from "@/data/media-queries";
+import {
+  acceptedImageTypes,
+  maxUploadBytes,
+  simultaneousUploads,
+} from "@/data/upload-rules";
 import { formatBytes, formatNumber } from "@/lib/format";
 import { completeUpload, sendFile, UploadError } from "@/lib/uploads/client";
-import {
-  getOverallProgress,
-  isEditable,
-  type UploadEntry,
-} from "@/lib/uploads/entry";
-
-const simultaneousUploads = 2;
-const sidePanelQuery = "(width > 1050px)";
-
-function getFileProblem(file: File) {
-  if (!acceptedImageTypes.some((type) => type === file.type)) {
-    return "not a JPEG, PNG or WebP image";
-  }
-
-  if (file.size === 0) return "empty file";
-
-  if (file.size > maxUploadBytes) {
-    return `larger than ${formatBytes(maxUploadBytes)}`;
-  }
-
-  return null;
-}
-
-function getDetails(form: FormData, prefix: string) {
-  const details: Record<string, string> = {};
-
-  for (const [name, value] of form) {
-    if (name.startsWith(prefix) && typeof value === "string") {
-      details[name.slice(prefix.length)] = value;
-    }
-  }
-
-  return details;
-}
-
-interface PhotoUploaderProps {
-  tagSuggestions: string[];
-}
+import { getOverallProgress, isEditable } from "@/lib/uploads/entry";
+import { getDetails, getFileProblem } from "@/lib/uploads/files";
+import type { PhotoUploaderProps } from "@/types/admin/uploads";
+import type { UploadEntry } from "@/types/uploads";
 
 export function PhotoUploader({ tagSuggestions }: PhotoUploaderProps) {
   const [entries, setEntries] = useState<UploadEntry[]>([]);

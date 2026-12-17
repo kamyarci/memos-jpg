@@ -1,6 +1,12 @@
 import { z } from "zod";
 
 import { photosPerDeletion } from "@/data/deletion-rules";
+import { months } from "@/data/months";
+import {
+  maxTakenYear,
+  minTakenYear,
+  photoTextLimits,
+} from "@/data/photo-rules";
 import { maxTagLength, maxTags, normalizeTag } from "@/data/tag-rules";
 
 const emptyToNull = (value: unknown) =>
@@ -60,13 +66,13 @@ const photoTagsSchema = z.preprocess(
 
 export const photoDetailsSchema = z
   .object({
-    alt: z.string().trim().max(300).default(""),
-    description: optionalText(2000),
-    camera: optionalText(120),
-    film: optionalText(120),
-    location: optionalText(200),
-    takenYear: optionalInteger(1826, 2100),
-    takenMonth: optionalInteger(1, 12),
+    alt: z.string().trim().max(photoTextLimits.alt).default(""),
+    description: optionalText(photoTextLimits.description),
+    camera: optionalText(photoTextLimits.camera),
+    film: optionalText(photoTextLimits.film),
+    location: optionalText(photoTextLimits.location),
+    takenYear: optionalInteger(minTakenYear, maxTakenYear),
+    takenMonth: optionalInteger(1, months.length),
     tags: photoTagsSchema,
   })
   .refine(

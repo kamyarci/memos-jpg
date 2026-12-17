@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition, type ReactNode } from "react";
+import { useState, useTransition } from "react";
 import { Plus } from "lucide-react";
 
 import { deletePhotosAction } from "@/actions/photo.actions";
 import { deleteInBatches } from "@/lib/delete-in-batches";
 import { formatNumber } from "@/lib/format";
+import type {
+  OrderToolbarProps,
+  PhotoToolbarProps,
+} from "@/types/admin/photos";
 import type { AdminPhoto } from "@/types/photo";
 
 const textButtonClass =
@@ -17,13 +21,6 @@ const primaryButtonClass =
 
 const stickyHeaderClass =
   "sticky top-0 z-10 -mt-3 mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 bg-white py-3 font-mono text-xs";
-
-interface OrderToolbarProps {
-  isSaving: boolean;
-  error: string;
-  onCancel: () => void;
-  onSave: () => void;
-}
 
 export function OrderToolbar({
   isSaving,
@@ -60,13 +57,6 @@ export function OrderToolbar({
       </div>
     </header>
   );
-}
-
-interface PhotoToolbarProps {
-  photos: AdminPhoto[];
-  storage: ReactNode;
-  selection: AdminPhoto[] | null;
-  onSelectionChange: (ids: string[] | null) => void;
 }
 
 export function PhotoToolbar({

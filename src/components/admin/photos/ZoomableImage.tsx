@@ -1,52 +1,23 @@
 "use client";
 
 import Image from "next/image";
-import {
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-  type ReactNode,
-  type KeyboardEvent,
-  type PointerEvent,
-} from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import type { KeyboardEvent, PointerEvent } from "react";
 import { Minus, Plus } from "lucide-react";
 
-import type { Photo } from "@/types/photo";
-
-interface ZoomableImageProps {
-  photo: Photo;
-  header?: ReactNode;
-  caption?: ReactNode;
-  navigation?: ReactNode;
-}
-
-interface Point {
-  x: number;
-  y: number;
-}
-
-interface Viewport {
-  width: number;
-  height: number;
-  pixelRatio: number;
-}
+import { clamp, getDistance, getMiddle } from "@/lib/geometry";
+import type {
+  Point,
+  ScreenPosition,
+  Viewport,
+  ZoomableImageProps,
+} from "@/types/admin/viewer";
 
 const fitView = { zoom: 1, x: 0, y: 0 };
 const center: Point = { x: 0, y: 0 };
 const zoomStep = 1.5;
 const panStep = 80;
 const clickTolerance = 4;
-
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(Math.max(value, min), max);
-
-const getDistance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
-
-const getMiddle = (a: Point, b: Point) => ({
-  x: (a.x + b.x) / 2,
-  y: (a.y + b.y) / 2,
-});
 
 export function ZoomableImage({
   photo,
@@ -129,7 +100,7 @@ export function ZoomableImage({
     });
   }
 
-  function getPoint(event: { clientX: number; clientY: number }): Point {
+  function getPoint(event: ScreenPosition): Point {
     const area = areaRef.current!.getBoundingClientRect();
 
     return {

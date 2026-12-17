@@ -1,24 +1,27 @@
 import { Suspense } from "react";
 
-import { freeStorageBytes } from "@/data/storage-limits";
+import {
+  freeStorageBytes,
+  storageCriticalPercentage,
+  storageWarningPercentage,
+} from "@/data/storage-limits";
 import { formatStorage } from "@/lib/format";
 import { getStorageBytes } from "@/services/storage.service";
+import type { StorageMeterProps } from "@/types/admin/photos";
 
 function getWarning(percentage: number) {
-  if (percentage >= 95) return "storage almost full.";
-  if (percentage >= 80) return "storage above 80%.";
+  if (percentage >= storageCriticalPercentage) return "storage almost full.";
+  if (percentage >= storageWarningPercentage) {
+    return `storage above ${storageWarningPercentage}%.`;
+  }
 
   return null;
 }
 
-interface StorageMeterProps {
-  label: string;
-  percentage?: number;
-}
-
 function StorageMeter({ label, percentage }: StorageMeterProps) {
   const warning = percentage === undefined ? null : getWarning(percentage);
-  const isCritical = percentage !== undefined && percentage >= 95;
+  const isCritical =
+    percentage !== undefined && percentage >= storageCriticalPercentage;
 
   return (
     <div className="w-56 max-w-full font-mono text-xs text-muted max-[500px]:w-full">

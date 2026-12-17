@@ -1,10 +1,7 @@
 "use client";
 
 import { MessageScreen } from "@/components/ui/MessageScreen";
-
-interface ErrorPageProps {
-  retry: () => void;
-}
+import type { ErrorPageProps } from "@/types/layout";
 
 export default function ErrorPage({ retry }: ErrorPageProps) {
   return (

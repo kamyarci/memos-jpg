@@ -1,16 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import {
-  startTransition,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  useTransition,
-  type DragEvent,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import { startTransition, useRef, useState, useTransition } from "react";
+import type { DragEvent, KeyboardEvent } from "react";
 
 import { reorderPhotosAction } from "@/actions/photo.actions";
 import { AdminLightbox } from "@/components/admin/photos/AdminLightbox";
@@ -20,56 +12,10 @@ import {
   OrderToolbar,
   PhotoToolbar,
 } from "@/components/admin/photos/PhotoToolbar";
+import { usePhotosPerPage } from "@/hooks/use-photos-per-page";
 import { formatNumber } from "@/lib/format";
-import type { AdminPhoto } from "@/types/photo";
-
-interface PhotoGridProps {
-  photos: AdminPhoto[];
-  storage: ReactNode;
-}
-
-const singleColumnQuery = "(width <= 500px)";
-
-function subscribeToColumns(onChange: () => void) {
-  const query = window.matchMedia(singleColumnQuery);
-
-  query.addEventListener("change", onChange);
-
-  return () => query.removeEventListener("change", onChange);
-}
-
-function usePhotosPerPage() {
-  const isSingleColumn = useSyncExternalStore(
-    subscribeToColumns,
-    () => window.matchMedia(singleColumnQuery).matches,
-    () => false,
-  );
-
-  return isSingleColumn ? 6 : 20;
-}
-
-function applyOrder(photos: AdminPhoto[], ids: string[] | null) {
-  if (!ids) return photos;
-
-  const places = new Map(ids.map((id, index) => [id, index]));
-
-  return photos.toSorted(
-    (a, b) =>
-      (places.get(a.id) ?? ids.length) - (places.get(b.id) ?? ids.length),
-  );
-}
-
-function getUsedTags(photos: AdminPhoto[]) {
-  const uses = new Map<string, number>();
-
-  for (const tag of photos.flatMap(({ details }) => details.tags)) {
-    uses.set(tag, (uses.get(tag) ?? 0) + 1);
-  }
-
-  return [...uses]
-    .sort(([a, usesA], [b, usesB]) => usesB - usesA || a.localeCompare(b))
-    .map(([tag]) => tag);
-}
+import { applyOrder, getUsedTags } from "@/lib/photos";
+import type { PhotoGridProps } from "@/types/admin/photos";
 
 export function PhotoGrid({ photos: savedPhotos, storage }: PhotoGridProps) {
   const [openId, setOpenId] = useState<string | null>(null);

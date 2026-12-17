@@ -2,7 +2,8 @@
 
 import { useActionState } from "react";
 
-import { login, type LoginState } from "@/actions/auth.actions";
+import { login } from "@/actions/auth.actions";
+import type { LoginState } from "@/types/auth";
 
 const initialState: LoginState = {
   error: "",

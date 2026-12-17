@@ -17,10 +17,11 @@ import {
   updatePhotoDetails,
 } from "@/services/photo.service";
 import { storageTag } from "@/services/storage.service";
+import type { DeletionResult } from "@/types/photo";
 
 export async function deletePhotosAction(
   photoIds: string[],
-): Promise<{ error?: string; failedIds: string[] }> {
+): Promise<DeletionResult> {
   if (!(await verifyAdmin())) {
     return { error: "Please sign in again.", failedIds: photoIds };
   }

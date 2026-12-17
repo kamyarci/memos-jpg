@@ -1,12 +1,6 @@
 import Image from "next/image";
 
-import type { Photo } from "@/types/photo";
-
-interface ContactSheetProps {
-  photos: Photo[];
-  onPhotoSelect: (photo: Photo) => void;
-  variant?: "gallery" | "archive";
-}
+import type { ContactSheetProps } from "@/types/gallery";
 
 export function ContactSheet({
   photos,

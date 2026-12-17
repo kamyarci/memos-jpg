@@ -6,52 +6,8 @@ import { useState } from "react";
 import { ContactSheet } from "@/components/gallery/ContactSheet";
 import { Lightbox } from "@/components/gallery/Lightbox";
 import { formatNumber } from "@/lib/format";
-import type { Photo } from "@/types/photo";
-
-interface PhotoArchiveProps {
-  photos: Photo[];
-}
-
-interface Album {
-  id: string;
-  name: string;
-  photos: Photo[];
-}
-
-function createAlbums(photos: Photo[]): Album[] {
-  const albums = new Map<string, Album>();
-
-  for (const photo of photos) {
-    const tags = [...new Set(photo.tags)];
-
-    const groups = tags.length
-      ? tags.map((tag) => ({
-          id: `tag:${tag}`,
-          name: tag,
-        }))
-      : [{ id: "untagged", name: "uncategorized" }];
-
-    for (const group of groups) {
-      const existing = albums.get(group.id);
-
-      if (existing) {
-        existing.photos.push(photo);
-      } else {
-        albums.set(group.id, {
-          ...group,
-          photos: [photo],
-        });
-      }
-    }
-  }
-
-  return [...albums.values()].sort((a, b) => {
-    if (a.id === "untagged") return 1;
-    if (b.id === "untagged") return -1;
-
-    return a.name.localeCompare(b.name);
-  });
-}
+import { createAlbums } from "@/lib/gallery/albums";
+import type { PhotoArchiveProps } from "@/types/gallery";
 
 export function PhotoArchive({ photos }: PhotoArchiveProps) {
   const [activeAlbumId, setActiveAlbumId] = useState<string | null>(null);

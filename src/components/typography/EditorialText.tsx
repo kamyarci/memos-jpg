@@ -1,6 +1,4 @@
-interface EditorialTextProps {
-  variant: "intro" | "note";
-}
+import type { EditorialTextProps } from "@/types/gallery";
 
 export function EditorialText({ variant }: EditorialTextProps) {
   if (variant === "intro") {
