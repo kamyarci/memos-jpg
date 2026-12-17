@@ -4,12 +4,8 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Plus } from "lucide-react";
 
-import {
-  deletePhotosAction,
-  publishPhotosAction,
-  unpublishPhotosAction,
-  type PhotosActionResult,
-} from "@/actions/photo.actions";
+import { deletePhotosAction } from "@/actions/photo.actions";
+import { formatBytes } from "@/lib/format";
 import type { AdminPhoto } from "@/types/photo";
 
 const formatCount = (count: number) => String(count).padStart(2, "0");
@@ -69,12 +65,14 @@ export function OrderToolbar({
 
 interface PhotoToolbarProps {
   photos: AdminPhoto[];
+  storageBytes: number | null;
   selection: AdminPhoto[] | null;
   onSelectionChange: (ids: string[] | null) => void;
 }
 
 export function PhotoToolbar({
   photos,
+  storageBytes,
   selection,
   onSelectionChange,
 }: PhotoToolbarProps) {
@@ -82,28 +80,27 @@ export function PhotoToolbar({
   const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
 
-  const published = photos.filter((photo) => photo.isPublished).length;
-
   function changeSelection(ids: string[] | null) {
     setError("");
     onSelectionChange(ids);
   }
 
-  function run(
-    targets: AdminPhoto[],
-    action: (ids: string[]) => Promise<PhotosActionResult>,
-    progressVerb: string,
-    doneVerb: string,
-  ) {
+  function handleDelete(targets: AdminPhoto[]) {
+    const subject =
+      targets.length === 1 ? "1 photograph" : `${targets.length} photographs`;
+
+    if (!window.confirm(`Delete ${subject}? This cannot be undone.`)) return;
+
     const ids = targets.map(({ id }) => id);
 
     setError("");
-    setProgress(`${progressVerb} ${formatCount(ids.length)}...`);
+    setProgress(`deleting ${formatCount(ids.length)}...`);
     startSaving(async () => {
-      const result: PhotosActionResult = await action(ids).catch(() => ({
-        error: "Connection lost. Try again.",
-        failedIds: ids,
-      }));
+      const result: Awaited<ReturnType<typeof deletePhotosAction>> =
+        await deletePhotosAction(ids).catch(() => ({
+          error: "Connection lost. Try again.",
+          failedIds: ids,
+        }));
 
       if (result.failedIds.length === 0) {
         onSelectionChange(null);
@@ -113,18 +110,9 @@ export function PhotoToolbar({
       onSelectionChange(result.failedIds);
       setError(
         result.error ??
-          `${formatCount(result.failedIds.length)} not ${doneVerb}. Try again.`,
+          `${formatCount(result.failedIds.length)} not deleted. Try again.`,
       );
     });
-  }
-
-  function handleDelete(targets: AdminPhoto[]) {
-    const subject =
-      targets.length === 1 ? "1 photograph" : `${targets.length} photographs`;
-
-    if (window.confirm(`Delete ${subject}? This cannot be undone.`)) {
-      run(targets, deletePhotosAction, "deleting", "deleted");
-    }
   }
 
   if (!selection) {
@@ -133,9 +121,9 @@ export function PhotoToolbar({
         <p className="text-muted">
           {formatCount(photos.length)} total
           {" / "}
-          {formatCount(published)} published
-          {" / "}
-          {formatCount(photos.length - published)} drafts
+          {storageBytes === null
+            ? "storage unavailable"
+            : `${formatBytes(storageBytes)} used`}
         </p>
 
         <div className="ml-auto flex items-center gap-6 max-[500px]:w-full max-[500px]:justify-between">
@@ -159,8 +147,6 @@ export function PhotoToolbar({
     );
   }
 
-  const drafts = selection.filter((photo) => !photo.isPublished);
-  const online = selection.filter((photo) => photo.isPublished);
   const isAllSelected = selection.length === photos.length;
 
   return (
@@ -201,30 +187,6 @@ export function PhotoToolbar({
           className={`${textButtonClass} hover:text-red-700`}
         >
           delete
-        </button>
-
-        {online.length > 0 && (
-          <button
-            type="button"
-            onClick={() =>
-              run(online, unpublishPhotosAction, "unpublishing", "unpublished")
-            }
-            disabled={isSaving}
-            className={`${textButtonClass} hover:text-ink`}
-          >
-            unpublish {formatCount(online.length)}
-          </button>
-        )}
-
-        <button
-          type="button"
-          onClick={() =>
-            run(drafts, publishPhotosAction, "publishing", "published")
-          }
-          disabled={isSaving || drafts.length === 0}
-          className={`${primaryButtonClass} max-[500px]:w-full`}
-        >
-          publish {drafts.length > 0 && formatCount(drafts.length)}
         </button>
       </div>
     </header>

@@ -1,7 +1,8 @@
 "use server";
 
-import { refresh, revalidatePath } from "next/cache";
+import { refresh } from "next/cache";
 
+import { revalidateGallery } from "@/lib/revalidate-gallery";
 import {
   photoDetailsSchema,
   photoIdSchema,
@@ -12,25 +13,28 @@ import { verifyAdmin } from "@/services/auth.service";
 import {
   deletePhotos,
   reorderPhotos,
-  setPhotosPublished,
   updatePhotoDetails,
 } from "@/services/photo.service";
 
-export type PhotosActionResult = {
-  error?: string;
-  failedIds: string[];
-};
+export async function deletePhotosAction(
+  photoIds: string[],
+): Promise<{ error?: string; failedIds: string[] }> {
+  if (!(await verifyAdmin())) {
+    return { error: "Please sign in again.", failedIds: photoIds };
+  }
 
-export async function deletePhotosAction(photoIds: string[]) {
-  return changePhotos(photoIds, deletePhotos);
-}
+  const ids = photoIdsSchema.safeParse(photoIds);
 
-export async function publishPhotosAction(photoIds: string[]) {
-  return changePhotos(photoIds, (ids) => setPhotosPublished(ids, true));
-}
+  if (!ids.success) {
+    return { error: ids.error.issues[0].message, failedIds: photoIds };
+  }
 
-export async function unpublishPhotosAction(photoIds: string[]) {
-  return changePhotos(photoIds, (ids) => setPhotosPublished(ids, false));
+  const failedIds = await deletePhotos(ids.data);
+
+  revalidateGallery();
+  refresh();
+
+  return { failedIds };
 }
 
 export async function reorderPhotosAction(
@@ -59,7 +63,7 @@ export async function reorderPhotosAction(
     return { error: "Order not saved. Try again." };
   }
 
-  revalidatePath("/archive");
+  revalidateGallery();
   refresh();
 
   return {};
@@ -98,33 +102,8 @@ export async function updatePhotoAction(
     return { error: "Changes not saved. Try again." };
   }
 
-  revalidatePath("/");
-  revalidatePath("/archive");
+  revalidateGallery();
   refresh();
 
   return {};
-}
-
-async function changePhotos(
-  photoIds: string[],
-  change: (ids: string[]) => Promise<string[]>,
-): Promise<PhotosActionResult> {
-  if (!(await verifyAdmin())) {
-    return { error: "Please sign in again.", failedIds: photoIds };
-  }
-
-  const ids = photoIdsSchema.safeParse(photoIds);
-
-  if (!ids.success) {
-    return { error: ids.error.issues[0].message, failedIds: photoIds };
-  }
-
-  const failedIds = await change(ids.data);
-
-  if (failedIds.length < ids.data.length) {
-    revalidatePath("/archive");
-    refresh();
-  }
-
-  return { failedIds };
 }

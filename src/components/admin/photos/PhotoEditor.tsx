@@ -33,6 +33,7 @@ export function PhotoEditor({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const initialValues = useRef("");
+  const pressedOutside = useRef(false);
   const [error, setError] = useState("");
   const [isSaving, startSaving] = useTransition();
 
@@ -86,6 +87,14 @@ export function PhotoEditor({
     <dialog
       ref={dialogRef}
       aria-label={`Edit photograph ${index + 1}`}
+      onMouseDown={(event) => {
+        pressedOutside.current = event.target === event.currentTarget;
+      }}
+      onClick={(event) => {
+        if (pressedOutside.current && event.target === event.currentTarget) {
+          requestClose();
+        }
+      }}
       onCancel={(event) => {
         event.preventDefault();
         requestClose();

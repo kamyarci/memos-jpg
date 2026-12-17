@@ -244,8 +244,8 @@ export function PhotoUploader({ tagSuggestions }: PhotoUploaderProps) {
     >
       {isSaving
         ? "saving..."
-        : `save ${pending.length} as ${
-            pending.length === 1 ? "draft" : "drafts"
+        : `save ${pending.length} ${
+            pending.length === 1 ? "photograph" : "photographs"
           } →`}
     </button>
   );

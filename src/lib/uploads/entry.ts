@@ -16,7 +16,7 @@ const statusLabels: Record<UploadEntry["status"], string> = {
   waiting: "waiting...",
   sending: "sending",
   optimizing: "optimizing...",
-  saved: "saved as draft",
+  saved: "saved",
   failed: "not saved",
 };
 

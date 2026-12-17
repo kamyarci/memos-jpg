@@ -1,13 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import {
   useEffect,
   useEffectEvent,
   useRef,
   useState,
-  useTransition,
   type ReactNode,
   type KeyboardEvent,
   type PointerEvent,
@@ -56,8 +54,6 @@ export function ZoomableImage({
   caption,
   navigation,
 }: ZoomableImageProps) {
-  const router = useRouter();
-  const [isReloading, startReload] = useTransition();
   const [failedSrc, setFailedSrc] = useState("");
   const [viewport, setViewport] = useState<Viewport | null>(null);
   const [view, setView] = useState(fitView);
@@ -317,11 +313,10 @@ export function ZoomableImage({
 
               <button
                 type="button"
-                disabled={isReloading}
-                onClick={() => startReload(() => router.refresh())}
-                className="cursor-pointer hover:underline disabled:opacity-50"
+                onClick={() => setFailedSrc("")}
+                className="cursor-pointer hover:underline"
               >
-                {isReloading ? "reloading..." : "reload photograph →"}
+                reload photograph →
               </button>
             </div>
           )}

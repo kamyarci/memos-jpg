@@ -5,7 +5,7 @@ import { spaceGrotesk, instrumentSerif, spaceMono } from "@/lib/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Things I want to remember.",
+  title: "things I want to remember.",
   description: "Collected along the way.",
 };
 

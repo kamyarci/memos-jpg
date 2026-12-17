@@ -118,7 +118,7 @@ export function PhotoDetailsFields({
           aria-describedby={altHintId}
         />
         <span id={altHintId} className="text-muted">
-          recommended before publishing.
+          recommended.
         </span>
       </div>
 

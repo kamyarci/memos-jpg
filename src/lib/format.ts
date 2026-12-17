@@ -3,5 +3,9 @@ export function formatBytes(bytes: number) {
     return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   }
 
-  return `${Number((bytes / (1024 * 1024)).toFixed(1))} MB`;
+  if (bytes < 1024 ** 3) {
+    return `${Number((bytes / 1024 ** 2).toFixed(1))} MB`;
+  }
+
+  return `${Number((bytes / 1024 ** 3).toFixed(2))} GB`;
 }

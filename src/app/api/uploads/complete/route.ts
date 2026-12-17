@@ -1,3 +1,4 @@
+import { revalidateGallery } from "@/lib/revalidate-gallery";
 import { completeUploadSchema } from "@/schemas/upload.schema";
 import { verifyAdmin } from "@/services/auth.service";
 import { completeUpload, UploadRejectedError } from "@/services/upload.service";
@@ -25,6 +26,8 @@ export async function POST(request: Request) {
       input.data.id,
       input.data.details,
     );
+
+    revalidateGallery();
 
     return Response.json({ sizeBytes, width, height });
   } catch (error) {

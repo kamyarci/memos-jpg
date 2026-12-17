@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "about",
+  title: "⋆｡°✩ about 𓆝",
 };
 
 export default function AboutPage() {

@@ -8,10 +8,6 @@ import type { ArchivePhoto, PhotoDetails } from "@/types/photo";
 type PhotoRow = Database["public"]["Tables"]["photos"]["Row"];
 type PhotoUpdate = Database["public"]["Tables"]["photos"]["Update"];
 
-export type PhotoChanges = Partial<
-  Omit<ArchivePhoto, "id" | "createdAt" | "updatedAt">
->;
-
 export type NewPhoto = PhotoDetails &
   Pick<ArchivePhoto, "id" | "storageKey" | "width" | "height" | "sizeBytes">;
 
@@ -30,59 +26,36 @@ function toPhoto(row: PhotoRow): ArchivePhoto {
     takenYear: row.taken_year,
     takenMonth: row.taken_month,
     position: row.position,
-    isPublished: row.is_published,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     tags: row.tags,
   };
 }
 
-function toUpdate(changes: PhotoChanges): PhotoUpdate {
+function toUpdate(details: PhotoDetails): PhotoUpdate {
   return {
-    storage_key: changes.storageKey,
-    alt: changes.alt,
-    width: changes.width,
-    height: changes.height,
-    size_bytes: changes.sizeBytes,
-    description: changes.description,
-    camera: changes.camera,
-    film: changes.film,
-    location: changes.location,
-    taken_year: changes.takenYear,
-    taken_month: changes.takenMonth,
-    position: changes.position,
-    is_published: changes.isPublished,
+    alt: details.alt,
+    description: details.description,
+    camera: details.camera,
+    film: details.film,
+    location: details.location,
+    taken_year: details.takenYear,
+    taken_month: details.takenMonth,
+    tags: details.tags,
     updated_at: new Date().toISOString(),
-    tags: changes.tags,
   };
 }
 
 export async function findPhotos(): Promise<ArchivePhoto[]> {
-  const supabase = await createClient();
-
-  const { data, error } = await supabase
-    .from("photos")
-    .select("*")
-    .order("position")
-    .order("created_at");
-
-  if (error) {
-    throw new Error("Unable to load photos.", { cause: error });
-  }
-
-  return data.map(toPhoto);
-}
-
-export async function findPublishedPhotos(): Promise<ArchivePhoto[]> {
   const { data, error } = await createPublicClient()
     .from("photos")
     .select("*")
-    .eq("is_published", true)
     .order("position")
-    .order("created_at");
+    .order("created_at")
+    .order("id");
 
   if (error) {
-    throw new Error("Unable to load published photos.", { cause: error });
+    throw new Error("Unable to load photos.", { cause: error });
   }
 
   return data.map(toPhoto);
@@ -134,7 +107,6 @@ export async function insertPhoto(photo: NewPhoto): Promise<ArchivePhoto> {
       taken_year: photo.takenYear,
       taken_month: photo.takenMonth,
       position: (last?.position ?? 0) + 1,
-      is_published: false,
       tags: photo.tags,
     })
     .select("*")
@@ -171,13 +143,13 @@ export async function savePhotoPositions(photos: ArchivePhoto[]) {
 
 export async function updatePhotoById(
   id: string,
-  changes: PhotoChanges,
+  details: PhotoDetails,
 ): Promise<ArchivePhoto | null> {
   const supabase = await createClient();
 
   const { data, error } = await supabase
     .from("photos")
-    .update(toUpdate(changes))
+    .update(toUpdate(details))
     .eq("id", id)
     .select("*")
     .maybeSingle();
@@ -218,4 +190,25 @@ export async function findPhotoTags(): Promise<string[]> {
   return [...new Set(data.flatMap((photo) => photo.tags))].sort((a, b) =>
     a.localeCompare(b),
   );
+}
+
+export async function findPhotoPage(offset: number, limit: number) {
+  const { data, count, error } = await createPublicClient()
+    .from("photos")
+    .select("*", { count: "exact" })
+    .order("position")
+    .order("created_at")
+    .order("id")
+    .range(offset, offset + limit - 1);
+
+  if (error) {
+    throw new Error("Unable to load photograph roll.", {
+      cause: error,
+    });
+  }
+
+  return {
+    photos: data.map(toPhoto),
+    total: count ?? 0,
+  };
 }

@@ -17,7 +17,6 @@ export type Database = {
           taken_month: number | null;
           taken_at: string | null;
           position: number;
-          is_published: boolean;
           created_at: string;
           updated_at: string;
           tags: string[];
@@ -37,7 +36,6 @@ export type Database = {
           taken_month?: number | null;
           taken_at?: string | null;
           position?: number;
-          is_published?: boolean;
           created_at?: string;
           updated_at?: string;
           tags?: string[];
@@ -57,7 +55,6 @@ export type Database = {
           taken_month?: number | null;
           taken_at?: string | null;
           position?: number;
-          is_published?: boolean;
           created_at?: string;
           updated_at?: string;
           tags?: string[];

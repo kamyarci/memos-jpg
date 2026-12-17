@@ -23,6 +23,7 @@ import type { AdminPhoto } from "@/types/photo";
 
 interface PhotoGridProps {
   photos: AdminPhoto[];
+  storageBytes: number | null;
 }
 
 const singleColumnQuery = "(width <= 500px)";
@@ -44,9 +45,6 @@ function usePhotosPerPage() {
 
   return isSingleColumn ? 6 : 20;
 }
-
-const getStatus = (photo: AdminPhoto) =>
-  photo.isPublished ? "published" : "draft";
 
 function applyOrder(photos: AdminPhoto[], ids: string[] | null) {
   if (!ids) return photos;
@@ -71,7 +69,10 @@ function getUsedTags(photos: AdminPhoto[]) {
     .map(([tag]) => tag);
 }
 
-export function PhotoGrid({ photos: savedPhotos }: PhotoGridProps) {
+export function PhotoGrid({
+  photos: savedPhotos,
+  storageBytes,
+}: PhotoGridProps) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [requestedIndex, setRequestedIndex] = useState(0);
@@ -201,6 +202,7 @@ export function PhotoGrid({ photos: savedPhotos }: PhotoGridProps) {
       ) : (
         <PhotoToolbar
           photos={photos}
+          storageBytes={storageBytes}
           selection={selection}
           onSelectionChange={setCheckedIds}
         />
@@ -259,8 +261,7 @@ export function PhotoGrid({ photos: savedPhotos }: PhotoGridProps) {
                     }
                   >
                     [{String(index + 1).padStart(2, "0")}]
-                  </span>{" "}
-                  <span className="text-muted">{getStatus(photo)}</span>
+                  </span>
                   {!selection && (
                     <>
                       {" "}

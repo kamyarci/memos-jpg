@@ -30,14 +30,12 @@ export interface ArchivePhoto extends PhotoDetails {
   height: number;
   sizeBytes: number;
   position: number;
-  isPublished: boolean;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface AdminPhoto extends Photo {
   details: PhotoDetails;
-  isPublished: boolean;
   sizeBytes: number;
   format: string;
 }

@@ -3,7 +3,11 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 
 import { maxUploadBytes } from "@/data/upload-rules";
-import { findPhotoById, insertPhoto } from "@/repositories/photo.repository";
+import {
+  findPhotoById,
+  insertPhoto,
+  type NewPhoto,
+} from "@/repositories/photo.repository";
 import { InvalidImageError, optimizeImage } from "@/services/image.service";
 import {
   createUploadUrl,
@@ -55,33 +59,39 @@ export async function completeUpload(
     },
   );
 
-  const storageKey = photoKey(id);
-
-  await savePhotoFile(storageKey, image.data);
-
-  const photo = await saveDraft({
-    ...details,
-    id,
-    storageKey,
-    width: image.width,
-    height: image.height,
-    sizeBytes: image.sizeBytes,
-  });
+  const photo = await savePhoto(
+    {
+      ...details,
+      id,
+      storageKey: photoKey(id),
+      width: image.width,
+      height: image.height,
+      sizeBytes: image.sizeBytes,
+    },
+    image.data,
+  );
 
   await discardUpload(id);
 
   return photo;
 }
 
-async function saveDraft(draft: Parameters<typeof insertPhoto>[0]) {
+async function savePhoto(photo: NewPhoto, data: Buffer) {
   try {
-    return await insertPhoto(draft);
+    await savePhotoFile(photo.storageKey, data);
+
+    return await insertPhoto(photo);
   } catch (error) {
-    const saved = await findPhotoById(draft.id);
+    const saved = await findPhotoById(photo.id).catch(() => {
+      throw error;
+    });
 
     if (saved) return saved;
 
-    await deletePhotoFile(draft.storageKey);
+    await deletePhotoFile(photo.storageKey).catch(() => {
+      console.error(`Photo file ${photo.storageKey} was not deleted.`);
+    });
+
     throw error;
   }
 }

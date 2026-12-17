@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 
 import { PhotoIndex } from "@/components/gallery/PhotoIndex";
-import { getPublishedPhotos } from "@/services/photo.service";
+import { getPublicPhotos } from "@/services/photo.service";
 
 export const metadata: Metadata = {
-  title: "index | memos.jpg",
+  title: "⊹ ࣪ ˖ archive 𓂃 𓇼",
 };
 
 export const revalidate = 300;
 
 export default async function IndexPage() {
-  const photos = await getPublishedPhotos();
+  const photos = await getPublicPhotos();
 
   return (
     <main className="px-8 pb-12 max-[1050px]:px-6 max-[500px]:px-4">

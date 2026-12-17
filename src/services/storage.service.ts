@@ -1,10 +1,10 @@
 import "server-only";
 
 import {
-  CopyObjectCommand,
   DeleteObjectCommand,
   GetObjectCommand,
   HeadObjectCommand,
+  ListObjectsV2Command,
   NotFound,
   PutObjectCommand,
 } from "@aws-sdk/client-s3";
@@ -17,7 +17,6 @@ import {
 } from "@/lib/storage/r2";
 
 const uploadUrlSeconds = 5 * 60;
-const previewUrlSeconds = 10 * 60;
 
 const uploadKey = (id: string) => `uploads/${id}`;
 export const photoKey = (id: string) => `photos/${id}.webp`;
@@ -77,7 +76,7 @@ export async function deleteUpload(id: string) {
 export async function savePhotoFile(storageKey: string, data: Buffer) {
   await getR2Client().send(
     new PutObjectCommand({
-      Bucket: getPrivateBucket(),
+      Bucket: getPublicBucket(),
       Key: storageKey,
       Body: data,
       ContentType: "image/webp",
@@ -87,15 +86,7 @@ export async function savePhotoFile(storageKey: string, data: Buffer) {
 
 export async function deletePhotoFile(storageKey: string) {
   await getR2Client().send(
-    new DeleteObjectCommand({ Bucket: getPrivateBucket(), Key: storageKey }),
-  );
-}
-
-export function createPreviewUrl(storageKey: string) {
-  return getSignedUrl(
-    getR2Client(),
-    new GetObjectCommand({ Bucket: getPrivateBucket(), Key: storageKey }),
-    { expiresIn: previewUrlSeconds },
+    new DeleteObjectCommand({ Bucket: getPublicBucket(), Key: storageKey }),
   );
 }
 
@@ -103,18 +94,37 @@ export function createPublicUrl(storageKey: string) {
   return new URL(storageKey, process.env.NEXT_PUBLIC_PHOTOS_URL).href;
 }
 
-export async function copyPhotoToPublic(storageKey: string) {
-  await getR2Client().send(
-    new CopyObjectCommand({
-      Bucket: getPublicBucket(),
-      Key: storageKey,
-      CopySource: `${getPrivateBucket()}/${storageKey}`,
-    }),
-  );
+async function getBucketBytes(bucket: string) {
+  let bytes = 0;
+  let token: string | undefined;
+
+  do {
+    const page = await getR2Client().send(
+      new ListObjectsV2Command({ Bucket: bucket, ContinuationToken: token }),
+    );
+
+    for (const { Size = 0 } of page.Contents ?? []) bytes += Size;
+
+    token = page.NextContinuationToken;
+  } while (token);
+
+  return bytes;
 }
 
-export async function removePhotoFromPublic(storageKey: string) {
-  await getR2Client().send(
-    new DeleteObjectCommand({ Bucket: getPublicBucket(), Key: storageKey }),
-  );
+export async function getStorageBytes() {
+  try {
+    const [uploads, photos] = await Promise.all([
+      getBucketBytes(getPrivateBucket()),
+      getBucketBytes(getPublicBucket()),
+    ]);
+
+    return uploads + photos;
+  } catch (error) {
+    console.error(
+      "Unable to measure storage:",
+      error instanceof Error ? `${error.name} / ${error.message}` : "unknown",
+    );
+
+    return null;
+  }
 }

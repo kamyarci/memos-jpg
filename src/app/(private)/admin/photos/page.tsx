@@ -4,13 +4,17 @@ import { Plus } from "lucide-react";
 import { PhotoGrid } from "@/components/admin/photos/PhotoGrid";
 import { requireAdmin } from "@/services/auth.service";
 import { getArchivePhotos } from "@/services/photo.service";
+import { getStorageBytes } from "@/services/storage.service";
 
 export const maxDuration = 60;
 
 export default async function PhotosPage() {
   await requireAdmin();
 
-  const photos = await getArchivePhotos();
+  const [photos, storageBytes] = await Promise.all([
+    getArchivePhotos(),
+    getStorageBytes(),
+  ]);
 
   if (photos.length === 0) {
     return (
@@ -34,7 +38,7 @@ export default async function PhotosPage() {
 
   return (
     <main className="px-6 pt-6 pb-16 max-[500px]:px-4 max-[500px]:pt-3 max-[500px]:pb-12">
-      <PhotoGrid photos={photos} />
+      <PhotoGrid photos={photos} storageBytes={storageBytes} />
     </main>
   );
 }

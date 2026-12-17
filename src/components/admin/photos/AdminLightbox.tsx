@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MouseEvent } from "react";
 import { X } from "lucide-react";
 
 import { ZoomableImage } from "@/components/admin/photos/ZoomableImage";
 import { formatBytes } from "@/lib/format";
 import type { AdminPhoto } from "@/types/photo";
+
+const isOutside = ({ target, currentTarget }: MouseEvent) =>
+  target === currentTarget || target === currentTarget.firstElementChild;
 
 interface AdminLightboxProps {
   photo: AdminPhoto;
@@ -27,8 +30,7 @@ export function AdminLightbox({
   onNext,
 }: AdminLightboxProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-
-  const status = photo.isPublished ? "published" : "draft";
+  const pressedOutside = useRef(false);
 
   const metadata = [photo.location, photo.camera, photo.film, photo.year]
     .filter(Boolean)
@@ -55,6 +57,12 @@ export function AdminLightbox({
     <dialog
       ref={dialogRef}
       aria-label="Photograph viewer"
+      onMouseDown={(event) => {
+        pressedOutside.current = isOutside(event);
+      }}
+      onClick={(event) => {
+        if (pressedOutside.current && isOutside(event)) onClose();
+      }}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -114,9 +122,7 @@ export function AdminLightbox({
               </button>
             </p>
 
-            <p className="text-muted">
-              [{status}]{metadata && ` / ${metadata}`}
-            </p>
+            {metadata && <p className="text-muted">{metadata}</p>}
           </div>
         }
         navigation={
