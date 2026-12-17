@@ -64,6 +64,11 @@ export function Gallery({ initialRoll }: GalleryProps) {
     try {
       const result = rolls[roll] ?? (await fetchRoll(roll));
 
+      if (result.photos.length === 0) {
+        setTotal(result.total);
+        return;
+      }
+
       const scrollPosition = targetView === "editorial" ? window.scrollY : 0;
 
       flushSync(() => {

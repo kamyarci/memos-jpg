@@ -192,6 +192,18 @@ export async function findPhotoTags(): Promise<string[]> {
   );
 }
 
+async function countPhotos() {
+  const { count, error } = await createPublicClient()
+    .from("photos")
+    .select("id", { count: "exact", head: true });
+
+  if (error) {
+    throw new Error("Unable to count photos.", { cause: error });
+  }
+
+  return count ?? 0;
+}
+
 export async function findPhotoPage(offset: number, limit: number) {
   const { data, count, error } = await createPublicClient()
     .from("photos")
@@ -200,6 +212,10 @@ export async function findPhotoPage(offset: number, limit: number) {
     .order("created_at")
     .order("id")
     .range(offset, offset + limit - 1);
+
+  if (error?.code === "PGRST103") {
+    return { photos: [], total: await countPhotos() };
+  }
 
   if (error) {
     throw new Error("Unable to load photograph roll.", {
