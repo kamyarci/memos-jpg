@@ -70,7 +70,7 @@ export function Lightbox({
           onNext();
         }
       }}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none flex-col overflow-hidden border-0 bg-paper p-4 text-ink open:flex sm:p-6 lg:p-8"
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none flex-col overflow-hidden border-0 bg-paper p-8 text-ink open:flex max-[1050px]:p-6 max-[500px]:p-4"
     >
       <header className="flex items-center justify-between gap-4 font-mono text-xs">
         <span>memos.jpg / [{label}]</span>
@@ -90,7 +90,7 @@ export function Lightbox({
         </button>
       </header>
 
-      <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-[minmax(0,1fr)_auto] items-center gap-2 py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:grid-rows-1 lg:gap-8">
+      <div className="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-1 items-center gap-8 py-4 max-[1050px]:gap-2 max-[500px]:grid-cols-2 max-[500px]:grid-rows-[minmax(0,1fr)_auto]">
         <button
           type="button"
           onClick={onPrevious}
@@ -100,7 +100,7 @@ export function Lightbox({
           <ChevronLeft size={24} strokeWidth={1.5} />
         </button>
 
-        <div className="relative order-first col-span-2 h-full min-h-0 w-full sm:order-none sm:col-span-1">
+        <div className="relative h-full min-h-0 w-full max-[500px]:order-first max-[500px]:col-span-2">
           {children ?? (
             <Image
               src={photo.src}
@@ -123,7 +123,7 @@ export function Lightbox({
       </div>
 
       <footer className="flex flex-wrap items-end justify-between gap-4 font-mono text-xs">
-        <div className="space-y-2">
+        <div className="min-w-0 space-y-2 break-words">
           <p>[{label}]</p>
 
           {details && <p className="text-muted">{details}</p>}
@@ -131,7 +131,7 @@ export function Lightbox({
           {metadata && <p className="text-muted">{metadata}</p>}
         </div>
 
-        <span className="hidden text-muted lg:block">
+        <span className="text-muted max-[1050px]:hidden">
           ‹ › navigate / esc close
         </span>
       </footer>

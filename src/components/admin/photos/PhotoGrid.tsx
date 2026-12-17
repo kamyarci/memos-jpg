@@ -5,6 +5,7 @@ import {
   startTransition,
   useRef,
   useState,
+  useSyncExternalStore,
   useTransition,
   type DragEvent,
   type KeyboardEvent,
@@ -24,9 +25,25 @@ interface PhotoGridProps {
   photos: AdminPhoto[];
 }
 
-const photosPerPage = 20;
+const singleColumnQuery = "(width <= 500px)";
 
-const getPage = (index: number) => Math.floor(index / photosPerPage);
+function subscribeToColumns(onChange: () => void) {
+  const query = window.matchMedia(singleColumnQuery);
+
+  query.addEventListener("change", onChange);
+
+  return () => query.removeEventListener("change", onChange);
+}
+
+function usePhotosPerPage() {
+  const isSingleColumn = useSyncExternalStore(
+    subscribeToColumns,
+    () => window.matchMedia(singleColumnQuery).matches,
+    () => false,
+  );
+
+  return isSingleColumn ? 6 : 20;
+}
 
 const getStatus = (photo: AdminPhoto) =>
   photo.isPublished ? "published" : "draft";
@@ -57,7 +74,8 @@ function getUsedTags(photos: AdminPhoto[]) {
 export function PhotoGrid({ photos: savedPhotos }: PhotoGridProps) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [requestedPage, setRequestedPage] = useState(0);
+  const [requestedIndex, setRequestedIndex] = useState(0);
+  const photosPerPage = usePhotosPerPage();
   const [checkedIds, setCheckedIds] = useState<string[] | null>(null);
   const [newOrder, setNewOrder] = useState<string[] | null>(null);
   const [draggedId, setDraggedId] = useState<string | null>(null);
@@ -70,7 +88,10 @@ export function PhotoGrid({ photos: savedPhotos }: PhotoGridProps) {
   const canReorder = !checkedIds && !isSavingOrder && photos.length > 1;
 
   const pageCount = Math.max(1, Math.ceil(photos.length / photosPerPage));
-  const page = Math.min(requestedPage, pageCount - 1);
+  const page = Math.min(
+    Math.floor(requestedIndex / photosPerPage),
+    pageCount - 1,
+  );
   const pageStart = page * photosPerPage;
   const pagePhotos = photos.slice(pageStart, pageStart + photosPerPage);
 
@@ -98,7 +119,7 @@ export function PhotoGrid({ photos: savedPhotos }: PhotoGridProps) {
     const index = (openIndex + direction + photos.length) % photos.length;
 
     setOpenId(photos[index].id);
-    setRequestedPage(getPage(index));
+    setRequestedIndex(index);
   }
 
   function movePhoto(id: string, index: number) {
@@ -109,11 +130,11 @@ export function PhotoGrid({ photos: savedPhotos }: PhotoGridProps) {
     ids.splice(index, 0, id);
     setOrderError("");
     setNewOrder(ids);
-    setRequestedPage(getPage(index));
+    setRequestedIndex(index);
   }
 
   function changePage(nextPage: number) {
-    setRequestedPage(nextPage);
+    setRequestedIndex(nextPage * photosPerPage);
     window.scrollTo({ top: 0 });
   }
 
@@ -191,7 +212,7 @@ export function PhotoGrid({ photos: savedPhotos }: PhotoGridProps) {
         }}
         onDrop={(event) => event.preventDefault()}
       >
-        <ul className="grid grid-cols-2 items-start gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <ul className="grid grid-cols-5 items-start gap-x-6 gap-y-8 max-[1050px]:grid-cols-[repeat(auto-fill,minmax(max(8.5rem,18%),1fr))] max-[1050px]:gap-x-4 max-[500px]:grid-cols-1 max-[500px]:gap-y-5">
           {pagePhotos.map((photo, pageIndex) => {
             const index = pageStart + pageIndex;
 
@@ -216,7 +237,7 @@ export function PhotoGrid({ photos: savedPhotos }: PhotoGridProps) {
                     selection ? selection.includes(photo) : undefined
                   }
                   aria-label={`${selection ? "Select" : "View"} photograph ${index + 1}`}
-                  className={`flex aspect-[4/3] w-full items-center justify-center ${
+                  className={`flex aspect-[4/3] w-full items-center justify-center max-[500px]:aspect-auto ${
                     selection ? "cursor-pointer" : "cursor-zoom-in"
                   } ${selection && !selection.includes(photo) ? "opacity-40" : ""}`}
                 >
@@ -227,7 +248,7 @@ export function PhotoGrid({ photos: savedPhotos }: PhotoGridProps) {
                     height={photo.height}
                     unoptimized
                     draggable={false}
-                    className="h-full w-full object-contain"
+                    className="h-full w-full object-contain max-[500px]:h-auto max-[500px]:max-h-[75vw]"
                   />
                 </button>
 

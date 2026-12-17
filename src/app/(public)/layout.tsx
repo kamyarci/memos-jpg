@@ -7,12 +7,12 @@ export default function PublicLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <Header />
 
-      {children}
+      <div className="grow">{children}</div>
 
       <Footer />
-    </>
+    </div>
   );
 }

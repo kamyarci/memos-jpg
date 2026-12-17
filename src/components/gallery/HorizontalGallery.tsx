@@ -48,22 +48,22 @@ export function HorizontalGallery({
   return (
     <section
       aria-label="Selected frames"
-      className="grid min-w-0 grid-cols-1 gap-4 py-4 lg:grid-cols-5"
+      className="grid min-w-0 grid-cols-5 gap-4 py-4 max-[1050px]:grid-cols-1"
     >
-      <div className="order-2 flex min-w-0 flex-col justify-between gap-6 px-2 py-2 lg:order-1">
+      <div className="@container flex min-w-0 flex-col justify-between gap-6 px-2 py-2 max-[1050px]:order-2 max-[500px]:px-0">
         <span className="font-mono text-xs">
           [{photos[0].id}—{photos.at(-1)?.id} / in sequence]
         </span>
 
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-1 lg:gap-8">
+        <div className="grid grid-cols-1 gap-8 max-[1050px]:grid-cols-2 max-[1050px]:gap-4">
           <button
             type="button"
             onClick={() => scroll(-1)}
             aria-label="Previous photograph"
-            className="group flex w-full max-w-56 cursor-pointer flex-col text-left hover:opacity-60 lg:max-w-none"
+            className="group flex w-full cursor-pointer flex-col text-left hover:opacity-60 max-[1050px]:max-w-56"
           >
             <div className="flex w-full items-center gap-3">
-              <span className="font-sans text-5xl leading-[0.85] font-bold tracking-[-0.07em] lg:text-6xl xl:text-7xl 2xl:text-8xl">
+              <span className="font-sans text-[min(35cqw,6rem)] leading-[0.85] font-bold tracking-[-0.07em] max-[1050px]:text-5xl max-[400px]:text-4xl">
                 RE
               </span>
 
@@ -81,7 +81,7 @@ export function HorizontalGallery({
               </svg>
             </div>
 
-            <span className="self-end font-serif text-5xl leading-[0.85] italic lg:text-6xl xl:text-7xl 2xl:text-8xl">
+            <span className="self-end font-serif text-[min(35cqw,6rem)] leading-[0.85] italic max-[1050px]:text-5xl max-[400px]:text-4xl">
               wind
             </span>
           </button>
@@ -90,9 +90,9 @@ export function HorizontalGallery({
             type="button"
             onClick={() => scroll(1)}
             aria-label="Next photograph"
-            className="group flex w-full max-w-56 cursor-pointer flex-col justify-self-end text-left hover:opacity-60 lg:max-w-none"
+            className="group flex w-full cursor-pointer flex-col justify-self-end text-left hover:opacity-60 max-[1050px]:max-w-56"
           >
-            <span className="font-serif text-4xl leading-none italic lg:text-5xl xl:text-6xl 2xl:text-7xl">
+            <span className="font-serif text-[min(28cqw,4.5rem)] leading-none italic max-[1050px]:text-4xl max-[400px]:text-3xl">
               advance
             </span>
 
@@ -118,7 +118,7 @@ export function HorizontalGallery({
 
       <div
         ref={containerRef}
-        className="relative order-1 flex min-w-0 [scrollbar-width:none] gap-3 overflow-x-auto [--frame-height:--spacing(48)] sm:[--frame-height:--spacing(64)] lg:order-2 lg:col-span-4 lg:[--frame-height:--spacing(80)] xl:[--frame-height:--spacing(96)] 2xl:[--frame-height:--spacing(104)] [&::-webkit-scrollbar]:hidden"
+        className="relative col-span-4 flex min-w-0 [scrollbar-width:none] gap-3 overflow-x-auto [--frame-height:clamp(20rem,30vw,26rem)] max-[1050px]:order-1 max-[1050px]:col-span-1 max-[1050px]:[--frame-height:clamp(14rem,32vw,20rem)] max-[500px]:[--frame-height:12rem] max-[400px]:[--frame-height:11rem] [&::-webkit-scrollbar]:hidden"
       >
         {photos.map((photo) => (
           <div

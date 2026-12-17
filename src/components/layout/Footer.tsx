@@ -3,18 +3,21 @@ import { SecretFilmStrip } from "@/components/layout/SecretFilmStrip";
 export function Footer() {
   return (
     <footer className="mt-6">
-      <div className="flex items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+      <div className="flex items-center justify-between gap-4 px-8 py-4 max-[1050px]:px-6 max-[500px]:px-4">
         <span className="font-mono text-xs">
           take the long way home. <br />
           enjoy life a little more.
         </span>
 
-        <a href="#top" className="self-end font-mono text-xs hover:opacity-50">
+        <a
+          href="#top"
+          className="shrink-0 self-end font-mono text-xs hover:opacity-50"
+        >
           back to top ↑
         </a>
       </div>
 
-      <div className="relative overflow-hidden bg-[#181818] px-6 py-9 text-paper">
+      <div className="relative overflow-hidden bg-[#181818] px-6 py-9 text-paper max-[500px]:px-4">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-2 flex justify-center gap-4 overflow-hidden opacity-65"

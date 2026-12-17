@@ -7,17 +7,17 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <main className="mx-auto w-full max-w-[920px] px-6 pt-12 pb-24 sm:pt-24">
-      <article className="grid items-start gap-8 sm:grid-cols-[minmax(0,1fr)_220px] sm:gap-y-5 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-x-14">
+    <main className="mx-auto w-full max-w-[920px] px-6 pt-24 pb-24 max-[1050px]:pt-16 max-[500px]:px-4 max-[500px]:pt-8 max-[500px]:pb-16">
+      <article className="grid grid-cols-[minmax(0,1fr)_280px] items-start gap-x-14 gap-y-5 max-[1050px]:grid-cols-[minmax(0,1fr)_32%] max-[1050px]:gap-x-8 max-[500px]:grid-cols-1 max-[500px]:gap-y-8">
         <h1 className="font-sans text-2xl font-bold tracking-tight">about</h1>
 
-        <figure className="sm:col-start-2 sm:row-span-2 sm:row-start-1">
+        <figure className="col-start-2 row-span-2 row-start-1 max-[500px]:col-auto max-[500px]:row-auto max-[500px]:mx-auto max-[500px]:w-full max-[500px]:max-w-80">
           <div className="relative aspect-[3/4] overflow-hidden">
             <Image
               src="/images/camera.jpeg"
               alt="Olympus µ[mju:] 35mm film camera"
               fill
-              sizes="(max-width: 639px) 100vw, (max-width: 1023px) 220px, 280px"
+              sizes="(max-width: 500px) 320px, (max-width: 1050px) 32vw, 280px"
               className="object-cover"
             />
           </div>
@@ -27,7 +27,7 @@ export default function AboutPage() {
           </figcaption>
         </figure>
 
-        <div className="space-y-6 font-sans text-base leading-relaxed">
+        <div className="space-y-6 font-sans text-base leading-relaxed max-[500px]:space-y-4 max-[500px]:text-justify max-[500px]:text-sm max-[500px]:leading-relaxed">
           <p>
             Some of my earliest memories of photography are of watching my dad
             take pictures when I was growing up. Somewhere along the way, taking

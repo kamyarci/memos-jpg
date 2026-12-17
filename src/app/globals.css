@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "../lib/tailwind/inclusive-max.mjs";
 
 @theme inline {
   --font-sans: var(--font-space-grotesk);

@@ -6,7 +6,7 @@ import { TagsField } from "@/components/admin/photos/TagsField";
 import type { PhotoDetails } from "@/types/photo";
 
 const fieldClass =
-  "w-full border border-ink/25 bg-transparent px-3 py-2 font-sans text-sm outline-none focus:border-ink";
+  "w-full border border-ink/25 bg-transparent px-3 py-2 font-sans text-sm outline-none max-[1050px]:text-base focus:border-ink";
 
 const months = [
   "january",

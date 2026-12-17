@@ -22,7 +22,7 @@ import {
 } from "@/lib/uploads/entry";
 
 const simultaneousUploads = 2;
-const sidePanelQuery = "(min-width: 64rem)";
+const sidePanelQuery = "(width > 1050px)";
 
 const formatCount = (count: number) => String(count).padStart(2, "0");
 
@@ -240,7 +240,7 @@ export function PhotoUploader({ tagSuggestions }: PhotoUploaderProps) {
     <button
       type="submit"
       disabled={isSaving}
-      className="w-full cursor-pointer bg-ink px-5 py-3 font-mono text-sm text-white hover:bg-ink/85 disabled:cursor-wait disabled:opacity-50 sm:w-auto"
+      className="cursor-pointer bg-ink px-5 py-3 font-mono text-sm text-white hover:bg-ink/85 disabled:cursor-wait disabled:opacity-50 max-[500px]:w-full"
     >
       {isSaving
         ? "saving..."
@@ -254,8 +254,8 @@ export function PhotoUploader({ tagSuggestions }: PhotoUploaderProps) {
     <main
       className={
         isEmpty
-          ? "mx-auto w-full max-w-[480px] px-6 pt-12 pb-16 sm:pt-20"
-          : "h-[calc(100dvh-8.5rem)] min-h-96 px-6 pb-5 sm:h-[calc(100dvh-5.75rem)]"
+          ? "mx-auto w-full max-w-[480px] px-6 pt-20 pb-16 max-[500px]:px-4 max-[500px]:pt-10"
+          : "h-[calc(100dvh-5.75rem)] min-h-96 px-6 pb-5 max-[500px]:h-[calc(100dvh-7rem)] max-[500px]:px-4"
       }
     >
       <form
@@ -341,7 +341,7 @@ export function PhotoUploader({ tagSuggestions }: PhotoUploaderProps) {
 
         {selected && (
           <>
-            <div className="-mx-1.5 flex min-h-0 flex-1 lg:mr-0 lg:gap-10">
+            <div className="-ml-1.5 flex min-h-0 flex-1 gap-10 max-[1050px]:-mr-1.5 max-[1050px]:gap-0 max-[500px]:mr-0">
               <UploadSheet
                 entries={entries}
                 selectedKey={selected.key}
@@ -362,7 +362,7 @@ export function PhotoUploader({ tagSuggestions }: PhotoUploaderProps) {
               />
             </div>
 
-            <div className="flex shrink-0 flex-col gap-x-8 gap-y-3 border-t border-ink/25 pt-4 font-mono text-xs sm:min-h-16 sm:flex-row sm:items-center">
+            <div className="flex min-h-16 shrink-0 items-center gap-x-8 gap-y-3 border-t border-ink/25 pt-4 font-mono text-xs max-[500px]:min-h-0 max-[500px]:flex-col max-[500px]:items-stretch">
               <p role="status">
                 {isSaving || savedCount > 0
                   ? `${formatCount(savedCount)} / ${formatCount(entries.length)} saved`
@@ -391,7 +391,7 @@ export function PhotoUploader({ tagSuggestions }: PhotoUploaderProps) {
                   href="/admin/photos"
                   className="w-fit text-muted hover:text-ink"
                 >
-                  view photographs →
+                  view photographs ›
                 </Link>
               )}
 

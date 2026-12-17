@@ -13,7 +13,7 @@ export default async function IndexPage() {
   const photos = await getPublishedPhotos();
 
   return (
-    <main className="px-4 pb-12 sm:px-6 lg:px-8">
+    <main className="px-8 pb-12 max-[1050px]:px-6 max-[500px]:px-4">
       <PhotoIndex photos={photos} />
     </main>
   );

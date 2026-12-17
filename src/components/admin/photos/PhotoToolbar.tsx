@@ -44,7 +44,7 @@ export function OrderToolbar({
         {error && <span className="text-red-700"> / {error}</span>}
       </p>
 
-      <div className="flex w-full items-center justify-between gap-6 sm:w-auto">
+      <div className="ml-auto flex items-center gap-6 max-[500px]:w-full max-[500px]:justify-between">
         <button
           type="button"
           onClick={onCancel}
@@ -138,7 +138,7 @@ export function PhotoToolbar({
           {formatCount(photos.length - published)} drafts
         </p>
 
-        <div className="flex w-full items-center justify-between gap-6 sm:w-auto">
+        <div className="ml-auto flex items-center gap-6 max-[500px]:w-full max-[500px]:justify-between">
           <button
             type="button"
             onClick={() => changeSelection([])}
@@ -173,7 +173,7 @@ export function PhotoToolbar({
         {error && <span className="text-red-700"> / {error}</span>}
       </p>
 
-      <div className="flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-3 sm:w-auto">
+      <div className="ml-auto flex flex-wrap items-center gap-x-6 gap-y-3 max-[500px]:w-full max-[500px]:justify-between">
         <button
           type="button"
           onClick={() =>
@@ -222,7 +222,7 @@ export function PhotoToolbar({
             run(drafts, publishPhotosAction, "publishing", "published")
           }
           disabled={isSaving || drafts.length === 0}
-          className={`${primaryButtonClass} w-full sm:w-auto`}
+          className={`${primaryButtonClass} max-[500px]:w-full`}
         >
           publish {drafts.length > 0 && formatCount(drafts.length)}
         </button>

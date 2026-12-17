@@ -26,7 +26,7 @@ export function PhotoFrame({
           alt={photo.alt}
           width={photo.width}
           height={photo.height}
-          sizes="(max-width: 1024px) 100vw, 50vw"
+          sizes="(max-width: 1050px) 100vw, 50vw"
           className="block h-auto w-full"
         />
       </button>

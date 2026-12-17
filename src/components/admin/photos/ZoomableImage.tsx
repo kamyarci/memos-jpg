@@ -262,7 +262,7 @@ export function ZoomableImage({
       <div
         ref={measureRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-12 bottom-32 sm:bottom-28"
+        className="pointer-events-none absolute inset-x-0 top-12 bottom-28 max-[500px]:bottom-32"
       />
 
       <div

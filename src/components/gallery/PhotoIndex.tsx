@@ -89,13 +89,16 @@ export function PhotoIndex({ photos }: PhotoIndexProps) {
           <button
             type="button"
             onClick={closeAlbum}
-            className="cursor-pointer text-muted hover:text-ink"
+            className="shrink-0 cursor-pointer text-muted hover:text-ink"
           >
             ‹ all albums
           </button>
 
-          <span>
-            [{activeAlbum.name}] / {albumPhotos.length} photographs
+          <span className="min-w-0 text-right break-words">
+            [{activeAlbum.name}]{" "}
+            <span className="whitespace-nowrap">
+              / {albumPhotos.length} photographs
+            </span>
           </span>
         </div>
 
@@ -126,7 +129,7 @@ export function PhotoIndex({ photos }: PhotoIndexProps) {
         <span>{photos.length} photographs</span>
       </div>
 
-      <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-4 gap-x-4 gap-y-10 max-[1050px]:grid-cols-3 max-[500px]:grid-cols-2 max-[500px]:gap-y-8 max-[400px]:gap-x-3">
         {albums.map((album) => {
           const cover = album.photos[0];
 
@@ -142,13 +145,13 @@ export function PhotoIndex({ photos }: PhotoIndexProps) {
                   src={cover.src}
                   alt={cover.alt}
                   fill
-                  sizes="(max-width: 639px) 50vw, (max-width: 1279px) 33vw, 25vw"
+                  sizes="(max-width: 500px) 50vw, (max-width: 1050px) 33vw, 25vw"
                   className="object-cover transition-opacity group-hover:opacity-80"
                 />
               </div>
 
-              <div className="mt-3 flex items-center justify-between gap-2">
-                <span className="font-sans text-lg font-medium tracking-tight">
+              <div className="mt-3 flex items-baseline justify-between gap-2">
+                <span className="min-w-0 font-sans text-lg font-medium tracking-tight break-words max-[500px]:text-base">
                   {album.name}
                 </span>
 

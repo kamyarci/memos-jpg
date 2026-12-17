@@ -42,9 +42,9 @@ export function UploadDetails({
     <dialog
       ref={ref}
       aria-label="Photograph details"
-      className="m-0 h-dvh max-h-none w-full max-w-none flex-col border-0 bg-white p-0 font-mono text-xs text-ink open:flex lg:static lg:flex lg:h-auto lg:min-h-0 lg:w-88 lg:shrink-0"
+      className="static m-0 flex h-auto max-h-none min-h-0 w-88 max-w-none shrink-0 flex-col border-0 bg-white p-0 font-mono text-xs text-ink backdrop:bg-ink/30 max-[1050px]:fixed max-[1050px]:inset-0 max-[1050px]:ml-auto max-[1050px]:h-dvh max-[1050px]:w-full max-[1050px]:max-w-md max-[1050px]:not-open:hidden max-[500px]:max-w-none"
     >
-      <div className="flex min-h-12 shrink-0 items-center justify-between gap-4 px-6 pt-4 pb-3 lg:min-h-0 lg:px-0 lg:pt-1.5">
+      <div className="flex shrink-0 items-center justify-between gap-4 pt-1.5 pb-3 max-[1050px]:min-h-12 max-[1050px]:px-6 max-[1050px]:pt-4 max-[500px]:px-4">
         <p>
           {String(position).padStart(2, "0")} /{" "}
           {String(entries.length).padStart(2, "0")}
@@ -74,20 +74,20 @@ export function UploadDetails({
           type="button"
           onClick={onClose}
           aria-label="Close details"
-          className="-m-2 cursor-pointer p-2 hover:opacity-50 lg:hidden"
+          className="-m-2 hidden cursor-pointer p-2 hover:opacity-50 max-[1050px]:block"
         >
           <X size={20} strokeWidth={1.5} />
         </button>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6 lg:px-0 lg:pr-3">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-3 pb-6 max-[1050px]:px-6 max-[500px]:px-4">
         <Image
           src={selected.previewUrl}
           alt={`Preview of ${file.name}`}
           width={400}
           height={300}
           unoptimized
-          className="h-auto max-h-[40dvh] w-auto max-w-full lg:max-h-44"
+          className="h-auto max-h-44 w-auto max-w-full max-[1050px]:max-h-[35dvh]"
         />
 
         <div className="mt-4 flex items-start justify-between gap-4">
@@ -141,7 +141,7 @@ export function UploadDetails({
         ))}
       </div>
 
-      <div className="shrink-0 px-6 pt-3 pb-5 empty:hidden lg:hidden">
+      <div className="hidden shrink-0 px-6 pt-3 pb-5 max-[1050px]:block max-[1050px]:empty:hidden max-[500px]:px-4 [&>button]:w-full">
         {action}
       </div>
     </dialog>

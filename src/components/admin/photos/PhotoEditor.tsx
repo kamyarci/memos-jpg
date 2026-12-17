@@ -93,14 +93,14 @@ export function PhotoEditor({
       onClose={() => {
         if (!dialogRef.current?.open) onClose();
       }}
-      className="fixed inset-0 m-0 ml-auto h-dvh max-h-none w-full max-w-none border-0 bg-white p-0 font-mono text-xs text-ink backdrop:bg-ink/30 sm:max-w-md"
+      className="fixed inset-0 m-0 ml-auto h-dvh max-h-none w-full max-w-md border-0 bg-white p-0 font-mono text-xs text-ink backdrop:bg-ink/30 max-[500px]:max-w-none"
     >
       <form
         ref={formRef}
         onSubmit={handleSubmit}
         className="flex h-full flex-col"
       >
-        <header className="flex shrink-0 items-center justify-between gap-4 px-6 pt-5 pb-4">
+        <header className="flex shrink-0 items-center justify-between gap-4 px-6 pt-5 pb-4 max-[500px]:px-4">
           <h2>
             [{String(index + 1).padStart(2, "0")}]{" "}
             <span className="text-muted">edit details</span>
@@ -117,7 +117,7 @@ export function PhotoEditor({
           </button>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6 max-[500px]:px-4">
           <Image
             src={photo.src}
             alt={photo.alt}
@@ -140,7 +140,7 @@ export function PhotoEditor({
           </fieldset>
         </div>
 
-        <footer className="shrink-0 border-t border-ink/25 px-6 py-4">
+        <footer className="shrink-0 border-t border-ink/25 px-6 py-4 max-[500px]:px-4">
           {error && (
             <p role="alert" className="mb-3 text-red-700">
               {error}

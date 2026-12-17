@@ -24,7 +24,7 @@ export function GalleryToolbar({
       <div
         role="group"
         aria-label="Gallery view"
-        className="flex items-center gap-4"
+        className="flex shrink-0 items-center gap-4"
       >
         <button
           type="button"

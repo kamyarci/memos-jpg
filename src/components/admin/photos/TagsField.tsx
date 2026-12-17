@@ -107,7 +107,7 @@ export function TagsField({
           autoComplete="off"
           enterKeyHint="enter"
           placeholder={isFull ? `up to ${maxTags} tags` : "add a tag"}
-          className="min-w-24 flex-1 bg-transparent px-1 py-0.5 font-sans text-sm outline-none"
+          className="min-w-24 flex-1 bg-transparent px-1 py-0.5 font-sans text-sm outline-none max-[1050px]:text-base"
         />
       </div>
 

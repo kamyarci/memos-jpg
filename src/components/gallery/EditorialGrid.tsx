@@ -79,7 +79,7 @@ export function EditorialGrid({ photos, onPhotoSelect }: EditorialGridProps) {
         return (
           <div
             key={index}
-            className="grid grid-cols-1 gap-3 lg:grid-cols-(--columns)"
+            className="grid grid-cols-(--columns) gap-3 max-[1050px]:grid-cols-1"
             style={
               {
                 "--columns": getColumns(items),
@@ -89,7 +89,7 @@ export function EditorialGrid({ photos, onPhotoSelect }: EditorialGridProps) {
             {pairs.map((pair, pairIndex) => (
               <div
                 key={pairIndex}
-                className="grid grid-cols-1 gap-3 sm:grid-cols-(--pair-columns) lg:contents"
+                className="contents max-[1050px]:grid max-[1050px]:grid-cols-(--pair-columns) max-[1050px]:gap-3 max-[500px]:grid-cols-1"
                 style={
                   {
                     "--pair-columns": getColumns(pair),
@@ -98,7 +98,7 @@ export function EditorialGrid({ photos, onPhotoSelect }: EditorialGridProps) {
               >
                 {pair.map((item, itemIndex) =>
                   item === null ? (
-                    <div key={itemIndex} className="hidden sm:block" />
+                    <div key={itemIndex} className="max-[500px]:hidden" />
                   ) : typeof item === "string" ? (
                     <EditorialText key={item} variant={item} />
                   ) : (

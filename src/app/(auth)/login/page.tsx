@@ -24,7 +24,7 @@ export default async function LoginPage() {
     <main className="flex min-h-dvh items-center justify-center px-6 py-10">
       <div className="w-full max-w-[360px]">
         <div className="mb-10">
-          <h1 className="font-sans text-5xl font-bold tracking-[-0.07em]">
+          <h1 className="font-sans text-5xl font-bold tracking-[-0.07em] max-[400px]:text-4xl">
             memos.jpg
           </h1>
 

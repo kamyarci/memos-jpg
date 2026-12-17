@@ -92,7 +92,7 @@ export function UploadSheet({
   return (
     <ul
       aria-label="Contact sheet"
-      className="grid min-h-0 flex-1 grid-cols-2 content-start gap-x-5 gap-y-6 overflow-y-auto overscroll-contain p-1.5 font-mono text-xs sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]"
+      className="grid min-h-0 flex-1 grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] content-start gap-x-5 gap-y-6 overflow-x-hidden overflow-y-auto overscroll-contain p-1.5 font-mono text-xs max-[1050px]:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] max-[500px]:grid-cols-2 max-[400px]:gap-x-3"
     >
       {entries.map((entry, index) => (
         <UploadFrame

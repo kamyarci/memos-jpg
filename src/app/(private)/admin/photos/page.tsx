@@ -33,7 +33,7 @@ export default async function PhotosPage() {
   }
 
   return (
-    <main className="px-6 pt-6 pb-16">
+    <main className="px-6 pt-6 pb-16 max-[500px]:px-4 max-[500px]:pt-3 max-[500px]:pb-12">
       <PhotoGrid photos={photos} />
     </main>
   );

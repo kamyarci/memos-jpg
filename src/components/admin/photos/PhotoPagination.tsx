@@ -19,7 +19,7 @@ export function PhotoPagination({
   return (
     <nav
       aria-label="Photograph pages"
-      className="mt-12 flex items-center justify-center gap-8 font-mono text-xs"
+      className="mt-12 flex items-center justify-center gap-8 font-mono text-xs max-[500px]:mt-8 max-[500px]:justify-between"
     >
       <button
         type="button"

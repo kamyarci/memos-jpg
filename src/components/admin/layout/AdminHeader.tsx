@@ -17,14 +17,17 @@ export function AdminHeader() {
   const pathname = usePathname();
 
   return (
-    <header className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-6 px-6 py-7 sm:grid-cols-[1fr_auto_1fr]">
-      <Link href="/" className="font-sans text-3xl font-bold tracking-tight">
+    <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-6 gap-y-5 px-6 py-7 max-[500px]:grid-cols-[1fr_auto] max-[500px]:px-4 max-[500px]:py-5">
+      <Link
+        href="/"
+        className="font-sans text-3xl font-bold tracking-tight max-[500px]:text-2xl"
+      >
         memos.jpg
       </Link>
 
       <nav
         aria-label="Admin navigation"
-        className="col-span-2 row-start-2 flex items-center gap-7 text-sm sm:col-span-1 sm:col-start-2 sm:row-start-1"
+        className="flex items-center gap-7 text-sm max-[500px]:col-span-2 max-[500px]:row-start-2"
       >
         {navigation.map(({ label, href }) => {
           const isActive = pathname === href || pathname.startsWith(`${href}/`);
@@ -48,7 +51,7 @@ export function AdminHeader() {
 
       <form
         action={logout}
-        className="col-start-2 row-start-1 justify-self-end sm:col-start-3"
+        className="justify-self-end max-[500px]:col-start-2 max-[500px]:row-start-1"
       >
         <button
           type="submit"
