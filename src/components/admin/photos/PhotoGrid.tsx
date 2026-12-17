@@ -9,6 +9,7 @@ import {
   useTransition,
   type DragEvent,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 
 import { reorderPhotosAction } from "@/actions/photo.actions";
@@ -23,7 +24,7 @@ import type { AdminPhoto } from "@/types/photo";
 
 interface PhotoGridProps {
   photos: AdminPhoto[];
-  storageBytes: number | null;
+  storage: ReactNode;
 }
 
 const singleColumnQuery = "(width <= 500px)";
@@ -69,10 +70,7 @@ function getUsedTags(photos: AdminPhoto[]) {
     .map(([tag]) => tag);
 }
 
-export function PhotoGrid({
-  photos: savedPhotos,
-  storageBytes,
-}: PhotoGridProps) {
+export function PhotoGrid({ photos: savedPhotos, storage }: PhotoGridProps) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [requestedIndex, setRequestedIndex] = useState(0);
@@ -202,7 +200,7 @@ export function PhotoGrid({
       ) : (
         <PhotoToolbar
           photos={photos}
-          storageBytes={storageBytes}
+          storage={storage}
           selection={selection}
           onSelectionChange={setCheckedIds}
         />

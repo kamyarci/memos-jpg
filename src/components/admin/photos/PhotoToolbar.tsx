@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 
 import { deletePhotosAction } from "@/actions/photo.actions";
-import { formatBytes } from "@/lib/format";
 import type { AdminPhoto } from "@/types/photo";
 
 const formatCount = (count: number) => String(count).padStart(2, "0");
@@ -65,14 +64,14 @@ export function OrderToolbar({
 
 interface PhotoToolbarProps {
   photos: AdminPhoto[];
-  storageBytes: number | null;
+  storage: ReactNode;
   selection: AdminPhoto[] | null;
   onSelectionChange: (ids: string[] | null) => void;
 }
 
 export function PhotoToolbar({
   photos,
-  storageBytes,
+  storage,
   selection,
   onSelectionChange,
 }: PhotoToolbarProps) {
@@ -118,15 +117,9 @@ export function PhotoToolbar({
   if (!selection) {
     return (
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
-        <p className="text-muted">
-          {formatCount(photos.length)} total
-          {" / "}
-          {storageBytes === null
-            ? "storage unavailable"
-            : `${formatBytes(storageBytes)} used`}
-        </p>
+        <p className="text-muted">{formatCount(photos.length)} total</p>
 
-        <div className="ml-auto flex items-center gap-6 max-[500px]:w-full max-[500px]:justify-between">
+        <div className="ml-auto flex items-center gap-6 max-[500px]:order-1 max-[500px]:w-full max-[500px]:justify-between">
           <button
             type="button"
             onClick={() => changeSelection([])}
@@ -143,6 +136,8 @@ export function PhotoToolbar({
             add photographs
           </Link>
         </div>
+
+        <div className="w-full">{storage}</div>
       </header>
     );
   }

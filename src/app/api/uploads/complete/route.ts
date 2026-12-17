@@ -1,6 +1,9 @@
+import { revalidateTag } from "next/cache";
+
 import { revalidateGallery } from "@/lib/revalidate-gallery";
 import { completeUploadSchema } from "@/schemas/upload.schema";
 import { verifyAdmin } from "@/services/auth.service";
+import { storageTag } from "@/services/storage.service";
 import { completeUpload, UploadRejectedError } from "@/services/upload.service";
 
 export const maxDuration = 60;
@@ -28,6 +31,7 @@ export async function POST(request: Request) {
     );
 
     revalidateGallery();
+    revalidateTag(storageTag, { expire: 0 });
 
     return Response.json({ sizeBytes, width, height });
   } catch (error) {

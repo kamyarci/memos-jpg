@@ -316,7 +316,7 @@ export function ZoomableImage({
                 onClick={() => setFailedSrc("")}
                 className="cursor-pointer hover:underline"
               >
-                reload photograph →
+                reload photograph ›
               </button>
             </div>
           )}

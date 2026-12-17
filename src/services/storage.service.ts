@@ -9,6 +9,7 @@ import {
   PutObjectCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { unstable_cache } from "next/cache";
 
 import {
   getPrivateBucket,
@@ -111,14 +112,24 @@ async function getBucketBytes(bucket: string) {
   return bytes;
 }
 
-export async function getStorageBytes() {
-  try {
+export const storageTag = "storage";
+
+const measureStorage = unstable_cache(
+  async () => {
     const [uploads, photos] = await Promise.all([
       getBucketBytes(getPrivateBucket()),
       getBucketBytes(getPublicBucket()),
     ]);
 
     return uploads + photos;
+  },
+  ["storage-bytes"],
+  { tags: [storageTag], revalidate: 5 * 60 },
+);
+
+export async function getStorageBytes() {
+  try {
+    return await measureStorage();
   } catch (error) {
     console.error(
       "Unable to measure storage:",

@@ -57,7 +57,7 @@ export function UploadDetails({
               onClick={() => onNavigate(-1)}
               className="-my-2 cursor-pointer py-2 text-muted hover:text-ink"
             >
-              ← previous
+              ‹ previous
             </button>
 
             <button
@@ -65,7 +65,7 @@ export function UploadDetails({
               onClick={() => onNavigate(1)}
               className="-my-2 cursor-pointer py-2 text-muted hover:text-ink"
             >
-              next →
+              next ›
             </button>
           </nav>
         )}
@@ -107,7 +107,7 @@ export function UploadDetails({
         <p className="mt-1 text-muted">
           {formatBytes(file.size)}
           {result &&
-            ` → ${formatBytes(result.sizeBytes)} / ${result.width} × ${result.height}`}
+            ` › ${formatBytes(result.sizeBytes)} / ${result.width} × ${result.height}`}
           {" / "}
           {getStatusLabel(selected)}
         </p>

@@ -3,9 +3,13 @@ export function formatBytes(bytes: number) {
     return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   }
 
-  if (bytes < 1024 ** 3) {
-    return `${Number((bytes / 1024 ** 2).toFixed(1))} MB`;
-  }
+  return `${Number((bytes / (1024 * 1024)).toFixed(1))} MB`;
+}
 
-  return `${Number((bytes / 1024 ** 3).toFixed(2))} GB`;
+export function formatStorage(bytes: number) {
+  const gigabytes = bytes / 1000 ** 3;
+
+  return gigabytes < 1
+    ? `${Number((bytes / 1000 ** 2).toFixed(2))} MB`
+    : `${Number(gigabytes.toFixed(2))} GB`;
 }

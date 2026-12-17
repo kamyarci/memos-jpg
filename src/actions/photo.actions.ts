@@ -1,6 +1,6 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 
 import { revalidateGallery } from "@/lib/revalidate-gallery";
 import {
@@ -15,6 +15,7 @@ import {
   reorderPhotos,
   updatePhotoDetails,
 } from "@/services/photo.service";
+import { storageTag } from "@/services/storage.service";
 
 export async function deletePhotosAction(
   photoIds: string[],
@@ -30,6 +31,8 @@ export async function deletePhotosAction(
   }
 
   const failedIds = await deletePhotos(ids.data);
+
+  if (failedIds.length < ids.data.length) updateTag(storageTag);
 
   revalidateGallery();
   refresh();

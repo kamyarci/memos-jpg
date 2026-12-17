@@ -4,7 +4,8 @@ export interface UploadEntry {
   key: string;
   file: File;
   previewUrl: string;
-  status: "ready" | "waiting" | "sending" | "optimizing" | "saved" | "failed";
+  status:
+    "ready" | "waiting" | "sending" | "optimizing" | "uploaded" | "failed";
   progress: number;
   error?: string;
   uploadId?: string;
@@ -16,8 +17,8 @@ const statusLabels: Record<UploadEntry["status"], string> = {
   waiting: "waiting...",
   sending: "sending",
   optimizing: "optimizing...",
-  saved: "saved",
-  failed: "not saved",
+  uploaded: "uploaded",
+  failed: "not uploaded",
 };
 
 export function getStatusLabel({ status, progress }: UploadEntry) {
@@ -33,7 +34,7 @@ export const isEditable = ({ status }: UploadEntry) =>
 
 export function getOverallProgress(entries: UploadEntry[]) {
   const done = entries.reduce((total, { status, progress }) => {
-    if (status === "saved") return total + 1;
+    if (status === "uploaded") return total + 1;
     if (status === "optimizing") return total + 0.5;
     if (status === "sending") return total + progress / 2;
 

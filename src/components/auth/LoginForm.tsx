@@ -54,7 +54,7 @@ export function LoginForm() {
         disabled={isPending}
         className="cursor-pointer bg-ink px-4 py-3 font-mono text-sm text-paper hover:bg-ink/85 disabled:cursor-wait disabled:opacity-50"
       >
-        {isPending ? "signing in..." : "sign in →"}
+        {isPending ? "signing in..." : "sign in ›"}
       </button>
     </form>
   );

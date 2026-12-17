@@ -166,7 +166,7 @@ export function PhotoUploader({ tagSuggestions }: PhotoUploaderProps) {
 
       const result = await completeUpload(uploadId, details);
 
-      updateEntry(key, { status: "saved", result });
+      updateEntry(key, { status: "uploaded", result });
     } catch (error) {
       const isKnown = error instanceof UploadError;
 
@@ -234,7 +234,9 @@ export function PhotoUploader({ tagSuggestions }: PhotoUploaderProps) {
   const failedCount = entries.filter(
     ({ status }) => status === "failed",
   ).length;
-  const savedCount = entries.filter(({ status }) => status === "saved").length;
+  const savedCount = entries.filter(
+    ({ status }) => status === "uploaded",
+  ).length;
 
   const saveButton = (isSaving || pending.length > 0) && (
     <button
@@ -244,9 +246,9 @@ export function PhotoUploader({ tagSuggestions }: PhotoUploaderProps) {
     >
       {isSaving
         ? "saving..."
-        : `save ${pending.length} ${
+        : `upload ${pending.length} ${
             pending.length === 1 ? "photograph" : "photographs"
-          } →`}
+          }`}
     </button>
   );
 
@@ -365,13 +367,13 @@ export function PhotoUploader({ tagSuggestions }: PhotoUploaderProps) {
             <div className="flex min-h-16 shrink-0 items-center gap-x-8 gap-y-3 border-t border-ink/25 pt-4 font-mono text-xs max-[500px]:min-h-0 max-[500px]:flex-col max-[500px]:items-stretch">
               <p role="status">
                 {isSaving || savedCount > 0
-                  ? `${formatCount(savedCount)} / ${formatCount(entries.length)} saved`
+                  ? `${formatCount(savedCount)} / ${formatCount(entries.length)} uploaded`
                   : `${formatCount(entries.length)} selected`}
 
                 {failedCount > 0 && (
                   <span className="text-red-700">
                     {" / "}
-                    {formatCount(failedCount)} not saved
+                    {formatCount(failedCount)} not uploaded
                   </span>
                 )}
               </p>
