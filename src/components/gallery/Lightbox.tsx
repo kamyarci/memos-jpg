@@ -132,7 +132,7 @@ export function Lightbox({
         </div>
 
         <span className="hidden text-muted lg:block">
-          ← → navigate / esc close
+          ‹ › navigate / esc close
         </span>
       </footer>
     </dialog>

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { AdminHeader } from "@/components/admin/layout/AdminHeader";
 
 export const metadata: Metadata = {
-  title: "Admin | memos.jpg",
+  title: "𖦹 ⋆｡˚ 𓇼 darkroom 𓆝 𓆟 𓆞",
   robots: {
     index: false,
     follow: false,

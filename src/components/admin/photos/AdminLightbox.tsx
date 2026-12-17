@@ -117,7 +117,7 @@ export function AdminLightbox({
                 onClick={onPrevious}
                 className="cursor-pointer font-serif text-2xl italic hover:opacity-50"
               >
-                ← rewind
+                ↜ rewind
               </button>
 
               <button
@@ -125,7 +125,7 @@ export function AdminLightbox({
                 onClick={onNext}
                 className="cursor-pointer font-serif text-2xl italic hover:opacity-50"
               >
-                advance →
+                advance ↝
               </button>
             </nav>
           ) : null

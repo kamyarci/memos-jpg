@@ -6,7 +6,7 @@ import { LoginForm } from "@/components/auth/LoginForm";
 import { getAdmin } from "@/services/auth.service";
 
 export const metadata: Metadata = {
-  title: "Login | memos.jpg",
+  title: "𓍊 𓋼 𓍊",
   robots: {
     index: false,
     follow: false,
@@ -37,7 +37,7 @@ export default async function LoginPage() {
           href="/"
           className="mt-8 block w-fit font-mono text-xs text-muted hover:text-ink"
         >
-          ← back to gallery
+          back to gallery
         </Link>
       </div>
     </main>

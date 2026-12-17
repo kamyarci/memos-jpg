@@ -4,11 +4,12 @@ export function Footer() {
   return (
     <footer className="mt-6">
       <div className="flex items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-        <span className="font-sans text-lg font-bold tracking-tight">
-          memos.jpg
+        <span className="font-mono text-xs">
+          take the long way home. <br />
+          enjoy life a little more.
         </span>
 
-        <a href="#top" className="font-mono text-xs hover:opacity-50">
+        <a href="#top" className="self-end font-mono text-xs hover:opacity-50">
           back to top ↑
         </a>
       </div>

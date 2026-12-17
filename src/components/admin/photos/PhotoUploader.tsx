@@ -401,7 +401,7 @@ export function PhotoUploader() {
           href="/admin/photos"
           className="mt-8 block w-fit font-mono text-xs text-muted hover:text-ink"
         >
-          ← back to photographs
+          ‹ back to photographs
         </Link>
       )}
     </main>

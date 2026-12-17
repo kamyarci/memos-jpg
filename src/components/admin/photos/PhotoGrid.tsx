@@ -12,6 +12,7 @@ import {
 
 import { reorderPhotosAction } from "@/actions/photo.actions";
 import { AdminLightbox } from "@/components/admin/photos/AdminLightbox";
+import { PhotoPagination } from "@/components/admin/photos/PhotoPagination";
 import {
   OrderToolbar,
   PhotoToolbar,
@@ -21,6 +22,10 @@ import type { AdminPhoto } from "@/types/photo";
 interface PhotoGridProps {
   photos: AdminPhoto[];
 }
+
+const photosPerPage = 20;
+
+const getPage = (index: number) => Math.floor(index / photosPerPage);
 
 const getStatus = (photo: AdminPhoto) =>
   photo.isPublished ? "published" : "draft";
@@ -38,6 +43,7 @@ function applyOrder(photos: AdminPhoto[], ids: string[] | null) {
 
 export function PhotoGrid({ photos: savedPhotos }: PhotoGridProps) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const [requestedPage, setRequestedPage] = useState(0);
   const [checkedIds, setCheckedIds] = useState<string[] | null>(null);
   const [newOrder, setNewOrder] = useState<string[] | null>(null);
   const [draggedId, setDraggedId] = useState<string | null>(null);
@@ -48,6 +54,11 @@ export function PhotoGrid({ photos: savedPhotos }: PhotoGridProps) {
   const photos = applyOrder(savedPhotos, newOrder);
   const isReordered = photos.some(({ id }, i) => id !== savedPhotos[i].id);
   const canReorder = !checkedIds && !isSavingOrder && photos.length > 1;
+
+  const pageCount = Math.max(1, Math.ceil(photos.length / photosPerPage));
+  const page = Math.min(requestedPage, pageCount - 1);
+  const pageStart = page * photosPerPage;
+  const pagePhotos = photos.slice(pageStart, pageStart + photosPerPage);
 
   const openIndex = photos.findIndex(({ id }) => id === openId);
   const openPhoto = photos[openIndex];
@@ -71,6 +82,7 @@ export function PhotoGrid({ photos: savedPhotos }: PhotoGridProps) {
     const index = (openIndex + direction + photos.length) % photos.length;
 
     setOpenId(photos[index].id);
+    setRequestedPage(getPage(index));
   }
 
   function movePhoto(id: string, index: number) {
@@ -81,6 +93,21 @@ export function PhotoGrid({ photos: savedPhotos }: PhotoGridProps) {
     ids.splice(index, 0, id);
     setOrderError("");
     setNewOrder(ids);
+    setRequestedPage(getPage(index));
+  }
+
+  function changePage(nextPage: number) {
+    setRequestedPage(nextPage);
+    window.scrollTo({ top: 0 });
+  }
+
+  function dragToPage(nextPage: number) {
+    if (!draggedId) return;
+
+    movePhoto(
+      draggedId,
+      nextPage > page ? nextPage * photosPerPage : pageStart - 1,
+    );
   }
 
   function handleDragStart(event: DragEvent, id: string) {
@@ -142,60 +169,74 @@ export function PhotoGrid({ photos: savedPhotos }: PhotoGridProps) {
         />
       )}
 
-      <ul
+      <div
         onDragOver={(event) => {
           if (draggedId) event.preventDefault();
         }}
         onDrop={(event) => event.preventDefault()}
-        className="grid grid-cols-2 items-start gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
       >
-        {photos.map((photo, index) => (
-          <li
-            key={photo.id}
-            draggable={canReorder}
-            onDragStart={(event) => handleDragStart(event, photo.id)}
-            onDragEnter={() => {
-              if (draggedId && draggedId !== photo.id) {
-                movePhoto(draggedId, index);
-              }
-            }}
-            onDragEnd={handleDragEnd}
-            className={`min-w-0 ${draggedId === photo.id ? "opacity-40" : ""}`}
-          >
-            <button
-              type="button"
-              onClick={() => handlePhotoClick(photo.id)}
-              onKeyDown={(event) => handleKeyDown(event, photo.id, index)}
-              aria-pressed={selection ? selection.includes(photo) : undefined}
-              aria-label={`${selection ? "Select" : "View"} photograph ${index + 1}`}
-              className={`flex aspect-[4/3] w-full items-center justify-center ${
-                selection ? "cursor-pointer" : "cursor-zoom-in"
-              } ${selection && !selection.includes(photo) ? "opacity-40" : ""}`}
-            >
-              <Image
-                src={photo.src}
-                alt={photo.alt}
-                width={photo.width}
-                height={photo.height}
-                unoptimized
-                draggable={false}
-                className="h-full w-full object-contain"
-              />
-            </button>
+        <ul className="grid grid-cols-2 items-start gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          {pagePhotos.map((photo, pageIndex) => {
+            const index = pageStart + pageIndex;
 
-            <p className="mt-2 text-center font-mono text-xs">
-              <span
-                className={
-                  selection?.includes(photo) ? "bg-ink text-white" : ""
-                }
+            return (
+              <li
+                key={photo.id}
+                draggable={canReorder}
+                onDragStart={(event) => handleDragStart(event, photo.id)}
+                onDragEnter={() => {
+                  if (draggedId && draggedId !== photo.id) {
+                    movePhoto(draggedId, index);
+                  }
+                }}
+                onDragEnd={handleDragEnd}
+                className={`min-w-0 ${draggedId === photo.id ? "opacity-40" : ""}`}
               >
-                [{String(index + 1).padStart(2, "0")}]
-              </span>{" "}
-              <span className="text-muted">{getStatus(photo)}</span>
-            </p>
-          </li>
-        ))}
-      </ul>
+                <button
+                  type="button"
+                  onClick={() => handlePhotoClick(photo.id)}
+                  onKeyDown={(event) => handleKeyDown(event, photo.id, index)}
+                  aria-pressed={
+                    selection ? selection.includes(photo) : undefined
+                  }
+                  aria-label={`${selection ? "Select" : "View"} photograph ${index + 1}`}
+                  className={`flex aspect-[4/3] w-full items-center justify-center ${
+                    selection ? "cursor-pointer" : "cursor-zoom-in"
+                  } ${selection && !selection.includes(photo) ? "opacity-40" : ""}`}
+                >
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    width={photo.width}
+                    height={photo.height}
+                    unoptimized
+                    draggable={false}
+                    className="h-full w-full object-contain"
+                  />
+                </button>
+
+                <p className="mt-2 text-center font-mono text-xs">
+                  <span
+                    className={
+                      selection?.includes(photo) ? "bg-ink text-white" : ""
+                    }
+                  >
+                    [{String(index + 1).padStart(2, "0")}]
+                  </span>{" "}
+                  <span className="text-muted">{getStatus(photo)}</span>
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+
+        <PhotoPagination
+          page={page}
+          pageCount={pageCount}
+          onPageChange={changePage}
+          onDragToPage={dragToPage}
+        />
+      </div>
 
       {openPhoto && (
         <AdminLightbox
