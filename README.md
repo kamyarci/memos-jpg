@@ -1,42 +1,28 @@
-# memos-jpg
+## About
 
-## Desenvolvimento
+This is a personal photography archive I built. An ongoing
+collection presented through an editorial gallery and
+organized into thematic albums.
 
-```bash
-yarn install
-yarn dev
-```
+## Features
 
-Abra [http://localhost:3000](http://localhost:3000). A página inicial fica em `src/app/(public)/page.tsx`.
+- Editorial gallery and contact sheet
+- Tag-based albums
+- Private admin panel
+- Automatic image optimization
+- Drag-and-drop reordering
+- Storage usage monitoring
 
-## Scripts
+## Stack
 
-- `yarn dev`: servidor de desenvolvimento
-- `yarn build`: build de produção
-- `yarn start`: serve o build de produção
-- `yarn lint`: ESLint
-- `yarn test`: testes rápidos
-- `yarn test:e2e`: testes no navegador, com Docker
-- `yarn typecheck`: tipos do TypeScript
+Next.js · TypeScript · Tailwind CSS  
+Supabase · PostgreSQL · Cloudflare R2 · Cloudflare Workers · Vercel
 
-## Arquitetura
+## Development
 
-| Pasta              | Responsabilidade                         |
-| ------------------ | ---------------------------------------- |
-| `src/app`          | Páginas, layouts e endpoints             |
-| `src/components`   | Interface e interação                    |
-| `src/actions`      | Receber operações e verificar permissões |
-| `src/services`     | Regras de negócio                        |
-| `src/repositories` | Consultas e persistência no banco        |
-| `src/schemas`      | Validação dos dados                      |
-| `src/lib`          | Integração com serviços externos         |
-| `src/hooks`        | Comportamento reutilizado na interface   |
-| `src/data`         | Constantes e regras compartilhadas       |
-| `src/types`        | Contratos TypeScript, por domínio        |
-| `workers/photos`   | Worker que entrega as fotografias        |
+Built from scratch with a focus on simplicity,
+maintainability, performance and minimal infrastructure costs.
 
-Componentes não declaram `interface` nem `type`: os tipos ficam em `src/types`, e o ESLint recusa o contrário. Importações só de tipo usam `import type`.
+## Testing & CI
 
-As migrations ficam em `supabase/migrations`.
-
-O fluxo de upload está descrito em [docs/photo-uploads.md](docs/photo-uploads.md), o Worker das fotografias em [docs/photos-worker.md](docs/photos-worker.md), os testes em [docs/tests.md](docs/tests.md), e as variáveis de ambiente em `.env.example`.
+Vitest · Playwright · GitHub Actions
