@@ -12,9 +12,9 @@ export default function AboutPage() {
         <h1 className="font-sans text-2xl font-bold tracking-tight">about</h1>
 
         <figure className="col-start-2 row-span-2 row-start-1 max-[500px]:col-auto max-[500px]:row-auto max-[500px]:mx-auto max-[500px]:w-full max-[500px]:max-w-80">
-          <div className="relative aspect-[3/4] overflow-hidden">
+          <div className="relative aspect-[4/3] overflow-hidden">
             <Image
-              src="/images/camera.jpeg"
+              src="/images/cam.jpeg"
               alt="Olympus µ[mju:] 35mm film camera"
               fill
               sizes="(max-width: 500px) 320px, (max-width: 1050px) 32vw, 280px"
