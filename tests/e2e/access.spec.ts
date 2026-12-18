@@ -119,7 +119,7 @@ test("the database refuses changes from anyone else", async () => {
   const { data } = await createSupabase()
     .from("photos")
     .select("alt")
-    .order("position");
+    .order("position", { ascending: false });
 
   expect(data).toEqual([{ alt: "test 1" }, { alt: "test 2" }]);
 });

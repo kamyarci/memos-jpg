@@ -78,9 +78,9 @@ export async function findPhotos(): Promise<StoredPhoto[]> {
     supabase
       .from("photos")
       .select("*", { count: "exact" })
-      .order("position")
-      .order("created_at")
-      .order("id")
+      .order("position", { ascending: false })
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
       .range(from, to),
   );
 
@@ -137,7 +137,7 @@ export async function savePhotoOrder(ids: string[]): Promise<boolean> {
   const supabase = await createClient();
 
   const { data, error } = await supabase.rpc("reorder_photos", {
-    photo_ids: ids,
+    photo_ids: ids.toReversed(),
   });
 
   if (error) {
@@ -216,9 +216,9 @@ export async function findPhotoPage(offset: number, limit: number) {
   const { data, count, error } = await createPublicClient()
     .from("photos")
     .select("*", { count: "exact" })
-    .order("position")
-    .order("created_at")
-    .order("id")
+    .order("position", { ascending: false })
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .range(offset, offset + limit - 1);
 
   if (error?.code === "PGRST103") {

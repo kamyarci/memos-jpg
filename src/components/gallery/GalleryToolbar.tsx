@@ -1,4 +1,4 @@
-import { LayoutGrid, Grid3X3 } from "lucide-react";
+import { GalleryHorizontal, Grid3X3, LayoutGrid } from "lucide-react";
 
 import { formatNumber } from "@/lib/format";
 import type { GalleryToolbarProps } from "@/types/gallery";
@@ -43,6 +43,18 @@ export function GalleryToolbar({
           }`}
         >
           <Grid3X3 size={20} strokeWidth={1.5} />
+        </button>
+
+        <button
+          type="button"
+          aria-label="Photo strip"
+          aria-pressed={view === "strip"}
+          onClick={() => onViewChange("strip")}
+          className={`-m-2 cursor-pointer p-2 hover:text-ink ${
+            view === "strip" ? "text-ink" : "text-muted"
+          }`}
+        >
+          <GalleryHorizontal size={20} strokeWidth={1.5} />
         </button>
       </div>
     </div>

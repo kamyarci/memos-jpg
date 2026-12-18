@@ -7,6 +7,7 @@ import { ContactSheet } from "@/components/gallery/ContactSheet";
 import { EditorialGrid } from "@/components/gallery/EditorialGrid";
 import { GalleryToolbar } from "@/components/gallery/GalleryToolbar";
 import { Lightbox } from "@/components/gallery/Lightbox";
+import { PhotoStrip } from "@/components/gallery/PhotoStrip";
 import { RollNavigation } from "@/components/gallery/RollNavigation";
 import { photographsPerRoll } from "@/data/gallery-pagination";
 import { formatNumber } from "@/lib/format";
@@ -37,7 +38,9 @@ export function Gallery({ initialRoll }: GalleryProps) {
   ).flat();
 
   const photos =
-    view === "editorial" ? editorialPhotos : (rolls[contactRoll]?.photos ?? []);
+    view === "contact-sheet"
+      ? (rolls[contactRoll]?.photos ?? [])
+      : editorialPhotos;
 
   async function loadRoll(roll: number, targetView: GalleryView) {
     if (isLoading || roll < 1 || roll > totalRolls) return;
@@ -131,6 +134,12 @@ export function Gallery({ initialRoll }: GalleryProps) {
             />
           )}
         </>
+      ) : view === "strip" ? (
+        <PhotoStrip
+          photos={editorialPhotos}
+          onPhotoSelect={openPhoto}
+          onEndReached={() => loadRoll(editorialRoll + 1, "editorial")}
+        />
       ) : (
         <>
           <ContactSheet photos={photos} onPhotoSelect={openPhoto} />

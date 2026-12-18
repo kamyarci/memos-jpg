@@ -117,7 +117,7 @@ export async function seedPhotos(count: number) {
     });
   }
 
-  for (const photo of photos) {
+  for (const photo of photos.toReversed()) {
     const { error } = await supabase.from("photos").insert(photo);
 
     if (error) throw error;

@@ -5,7 +5,7 @@ export interface GalleryRoll {
   total: number;
 }
 
-export type GalleryView = "editorial" | "contact-sheet";
+export type GalleryView = "editorial" | "contact-sheet" | "strip";
 
 export interface GalleryProps {
   initialRoll: GalleryRoll;
@@ -27,6 +27,12 @@ export type EditorialItem = Photo | "intro" | "note" | null;
 export interface HorizontalGalleryProps {
   photos: Photo[];
   onPhotoSelect: (photo: Photo) => void;
+}
+
+export interface PhotoStripProps {
+  photos: Photo[];
+  onPhotoSelect: (photo: Photo) => void;
+  onEndReached: () => void;
 }
 
 export interface PhotoFrameProps {
