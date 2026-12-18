@@ -43,7 +43,7 @@ function UploadFrame({
       </button>
 
       <div className="mt-2 flex h-6 items-center justify-between">
-        <span className={isSelected ? "bg-ink px-1 text-white" : ""}>
+        <span className={isSelected ? "bg-ink px-1 text-surface" : ""}>
           {number}
         </span>
 
@@ -59,7 +59,7 @@ function UploadFrame({
         )}
       </div>
 
-      <p className={entry.status === "failed" ? "text-red-700" : "text-muted"}>
+      <p className={entry.status === "failed" ? "text-danger" : "text-muted"}>
         {getStatusLabel(entry)}
       </p>
     </li>

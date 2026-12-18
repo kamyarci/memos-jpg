@@ -55,7 +55,7 @@ export function AdminLightbox({
           onNext();
         }
       }}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-white p-8 text-ink max-[1050px]:p-6 max-[500px]:p-4"
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-surface p-8 text-ink max-[1050px]:p-6 max-[500px]:p-4"
     >
       <ZoomableImage
         photo={photo}

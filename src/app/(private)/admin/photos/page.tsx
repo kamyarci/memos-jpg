@@ -19,7 +19,7 @@ export default async function PhotosPage() {
       <MessageScreen title="No photographs yet.">
         <Link
           href="/admin/photos/new"
-          className="mt-8 flex w-full items-center justify-center gap-3 bg-ink px-4 py-3 font-mono text-sm text-white hover:opacity-80"
+          className="mt-8 flex w-full items-center justify-center gap-3 bg-ink px-4 py-3 font-mono text-sm text-surface hover:opacity-80"
         >
           <Plus size={17} strokeWidth={1.5} />
           add photographs

@@ -78,7 +78,7 @@ export function PhotoEditor({
       onClose={() => {
         if (!dialogRef.current?.open) onClose();
       }}
-      className="fixed inset-0 m-0 ml-auto h-dvh max-h-none w-full max-w-md border-0 bg-white p-0 font-mono text-xs text-ink backdrop:bg-ink/30 max-[500px]:max-w-none"
+      className="fixed inset-0 m-0 ml-auto h-dvh max-h-none w-full max-w-md border-0 bg-surface p-0 font-mono text-xs text-ink backdrop:bg-black/30 max-[500px]:max-w-none"
     >
       <form
         ref={formRef}
@@ -127,7 +127,7 @@ export function PhotoEditor({
 
         <footer className="shrink-0 border-t border-ink/25 px-6 py-4 max-[500px]:px-4">
           {error && (
-            <p role="alert" className="mb-3 text-red-700">
+            <p role="alert" className="mb-3 text-danger">
               {error}
             </p>
           )}
@@ -145,7 +145,7 @@ export function PhotoEditor({
             <button
               type="submit"
               disabled={isSaving}
-              className="cursor-pointer bg-ink px-5 py-3 text-white hover:opacity-80 disabled:pointer-events-none disabled:opacity-50"
+              className="cursor-pointer bg-ink px-5 py-3 text-surface hover:opacity-80 disabled:pointer-events-none disabled:opacity-50"
             >
               {isSaving ? "saving..." : "save changes"}
             </button>

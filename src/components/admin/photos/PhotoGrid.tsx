@@ -202,7 +202,7 @@ export function PhotoGrid({ photos: savedPhotos, storage }: PhotoGridProps) {
                 <p className="mt-2 text-center font-mono text-xs">
                   <span
                     className={
-                      selection?.includes(photo) ? "bg-ink text-white" : ""
+                      selection?.includes(photo) ? "bg-ink text-surface" : ""
                     }
                   >
                     [{formatNumber(index + 1)}]

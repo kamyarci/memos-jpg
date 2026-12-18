@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { navigation } from "@/data/navigation";
 
 export function Navigation() {
@@ -29,6 +30,8 @@ export function Navigation() {
           </Link>
         );
       })}
+
+      <ThemeToggle />
     </nav>
   );
 }

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 
 import { logout } from "@/actions/auth.actions";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { adminNavigation } from "@/data/navigation";
 
 export function AdminHeader() {
@@ -43,18 +44,19 @@ export function AdminHeader() {
         })}
       </nav>
 
-      <form
-        action={logout}
-        className="justify-self-end max-[500px]:col-start-2 max-[500px]:row-start-1"
-      >
-        <button
-          type="submit"
-          className="-my-3 flex cursor-pointer items-center gap-2 py-3 font-mono text-xs text-muted hover:text-ink"
-        >
-          sign out
-          <ArrowUpRight size={15} strokeWidth={1.5} />
-        </button>
-      </form>
+      <div className="flex items-center gap-5 justify-self-end max-[500px]:col-start-2 max-[500px]:row-start-1">
+        <ThemeToggle />
+
+        <form action={logout}>
+          <button
+            type="submit"
+            className="-my-3 flex cursor-pointer items-center gap-2 py-3 font-mono text-xs text-muted hover:text-ink"
+          >
+            sign out
+            <ArrowUpRight size={15} strokeWidth={1.5} />
+          </button>
+        </form>
+      </div>
     </header>
   );
 }

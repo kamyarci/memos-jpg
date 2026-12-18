@@ -17,10 +17,10 @@ const textButtonClass =
   "-mx-2 -my-3 px-2 py-3 cursor-pointer text-muted disabled:pointer-events-none disabled:opacity-50";
 
 const primaryButtonClass =
-  "min-h-[41px] cursor-pointer bg-ink px-5 py-3 text-white hover:opacity-80 disabled:pointer-events-none disabled:opacity-50";
+  "min-h-[41px] cursor-pointer bg-ink px-5 py-3 text-surface hover:opacity-80 disabled:pointer-events-none disabled:opacity-50";
 
 const stickyHeaderClass =
-  "sticky top-0 z-10 -mt-3 mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 bg-white py-3 font-mono text-xs";
+  "sticky top-0 z-10 -mt-3 mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 bg-surface py-3 font-mono text-xs";
 
 export function OrderToolbar({
   isSaving,
@@ -33,7 +33,7 @@ export function OrderToolbar({
       <p role="status" className="text-muted">
         {isSaving ? "saving order..." : "order changed"}
 
-        {error && <span className="text-red-700"> / {error}</span>}
+        {error && <span className="text-danger"> / {error}</span>}
       </p>
 
       <div className="ml-auto flex items-center gap-6 max-[500px]:w-full max-[500px]:justify-between">
@@ -116,7 +116,7 @@ export function PhotoToolbar({
 
           <Link
             href="/admin/photos/new"
-            className="inline-flex items-center gap-3 bg-ink px-5 py-3 text-white hover:opacity-80"
+            className="inline-flex items-center gap-3 bg-ink px-5 py-3 text-surface hover:opacity-80"
           >
             <Plus size={17} strokeWidth={1.5} />
             add photographs
@@ -137,7 +137,7 @@ export function PhotoToolbar({
           ? progress
           : `${formatNumber(selection.length)} / ${formatNumber(photos.length)} selected`}
 
-        {error && <span className="text-red-700"> / {error}</span>}
+        {error && <span className="text-danger"> / {error}</span>}
       </p>
 
       <div className="ml-auto flex flex-wrap items-center gap-x-6 gap-y-3 max-[500px]:w-full max-[500px]:justify-between">
@@ -165,7 +165,7 @@ export function PhotoToolbar({
           type="button"
           onClick={() => handleDelete(selection)}
           disabled={isSaving || selection.length === 0}
-          className={`${textButtonClass} hover:text-red-700`}
+          className={`${textButtonClass} hover:text-danger`}
         >
           delete
         </button>

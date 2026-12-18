@@ -26,7 +26,7 @@ export function UploadDetails({
     <dialog
       ref={ref}
       aria-label="Photograph details"
-      className="static m-0 flex h-auto max-h-none min-h-0 w-88 max-w-none shrink-0 flex-col border-0 bg-white p-0 font-mono text-xs text-ink backdrop:bg-ink/30 max-[1050px]:fixed max-[1050px]:inset-0 max-[1050px]:ml-auto max-[1050px]:h-dvh max-[1050px]:w-full max-[1050px]:max-w-md max-[1050px]:not-open:hidden max-[500px]:max-w-none"
+      className="static m-0 flex h-auto max-h-none min-h-0 w-88 max-w-none shrink-0 flex-col border-0 bg-surface p-0 font-mono text-xs text-ink backdrop:bg-black/30 max-[1050px]:fixed max-[1050px]:inset-0 max-[1050px]:ml-auto max-[1050px]:h-dvh max-[1050px]:w-full max-[1050px]:max-w-md max-[1050px]:not-open:hidden max-[500px]:max-w-none"
     >
       <div className="flex shrink-0 items-center justify-between gap-4 pt-1.5 pb-3 max-[1050px]:min-h-12 max-[1050px]:px-6 max-[1050px]:pt-4 max-[500px]:px-4">
         <p>
@@ -96,7 +96,7 @@ export function UploadDetails({
         </p>
 
         {error && (
-          <p role="alert" className="mt-2 text-red-700">
+          <p role="alert" className="mt-2 text-danger">
             {error}
           </p>
         )}

@@ -33,16 +33,14 @@ function StorageMeter({ label, percentage }: StorageMeterProps) {
       <div aria-hidden="true" className="mt-1.5 h-0.5 bg-ink/15">
         {percentage !== undefined && percentage > 0 && (
           <div
-            className={`h-full min-w-px ${
-              isCritical ? "bg-red-700" : "bg-ink"
-            }`}
+            className={`h-full min-w-px ${isCritical ? "bg-danger" : "bg-ink"}`}
             style={{ width: `${Math.min(percentage, 100)}%` }}
           />
         )}
       </div>
 
       {warning && (
-        <p className={`mt-1.5 ${isCritical ? "text-red-700" : "text-ink"}`}>
+        <p className={`mt-1.5 ${isCritical ? "text-danger" : "text-ink"}`}>
           {warning}
         </p>
       )}

@@ -178,7 +178,7 @@ export function Gallery({ initialRoll }: GalleryProps) {
       {error && (
         <p
           role="alert"
-          className="py-4 text-center font-mono text-xs text-red-700"
+          className="py-4 text-center font-mono text-xs text-danger"
         >
           {error}
         </p>

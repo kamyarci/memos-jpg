@@ -45,7 +45,7 @@ export function LoginForm() {
       </div>
 
       {state.error && (
-        <p role="alert" className="font-mono text-xs text-red-700">
+        <p role="alert" className="font-mono text-xs text-danger">
           {state.error}
         </p>
       )}

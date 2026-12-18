@@ -216,7 +216,7 @@ export function PhotoUploader({ tagSuggestions }: PhotoUploaderProps) {
     <button
       type="submit"
       disabled={isSaving}
-      className="cursor-pointer bg-ink px-5 py-3 font-mono text-sm text-white hover:bg-ink/85 disabled:cursor-wait disabled:opacity-50 max-[500px]:w-full"
+      className="cursor-pointer bg-ink px-5 py-3 font-mono text-sm text-surface hover:bg-ink/85 disabled:cursor-wait disabled:opacity-50 max-[500px]:w-full"
     >
       {isSaving
         ? "saving..."
@@ -263,9 +263,9 @@ export function PhotoUploader({ tagSuggestions }: PhotoUploaderProps) {
                 isEmpty ? "px-4 py-3 text-sm" : "px-4 py-2 text-xs"
               } ${
                 isDragging
-                  ? "bg-ink/70 text-white"
+                  ? "bg-ink/70 text-surface"
                   : isEmpty
-                    ? "bg-ink text-white hover:bg-ink/85"
+                    ? "bg-ink text-surface hover:bg-ink/85"
                     : "border border-ink/25 hover:border-ink"
               }`}
             >
@@ -305,7 +305,7 @@ export function PhotoUploader({ tagSuggestions }: PhotoUploaderProps) {
         {refused.length > 0 && (
           <ul
             role="alert"
-            className={`space-y-1 font-mono text-xs text-red-700 ${
+            className={`space-y-1 font-mono text-xs text-danger ${
               isEmpty ? "mt-5" : "max-h-20 shrink-0 overflow-y-auto pb-4"
             }`}
           >
@@ -345,7 +345,7 @@ export function PhotoUploader({ tagSuggestions }: PhotoUploaderProps) {
                   : `${formatNumber(entries.length)} selected`}
 
                 {failedCount > 0 && (
-                  <span className="text-red-700">
+                  <span className="text-danger">
                     {" / "}
                     {formatNumber(failedCount)} not uploaded
                   </span>

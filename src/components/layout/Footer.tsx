@@ -18,7 +18,7 @@ export function Footer() {
         </a>
       </div>
 
-      <div className="relative overflow-hidden bg-[#181818] px-6 py-9 text-paper max-[500px]:px-4">
+      <div className="relative overflow-hidden bg-[#181818] px-6 py-9 text-paper [--paper:#f2f1ec] max-[500px]:px-4">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-2 flex justify-center gap-4 overflow-hidden opacity-65"

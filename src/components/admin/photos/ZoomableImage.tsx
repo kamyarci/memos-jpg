@@ -278,7 +278,7 @@ export function ZoomableImage({
           {hasFailed && (
             <div
               role="alert"
-              className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-white p-4 text-center font-mono text-xs"
+              className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-surface p-4 text-center font-mono text-xs"
             >
               <p>Unable to load photograph.</p>
 
