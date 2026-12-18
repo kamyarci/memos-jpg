@@ -101,7 +101,7 @@ test("the database refuses changes from anyone else", async () => {
     expect(
       (
         await supabase.rpc("reorder_photos", {
-          photo_ids: [photos[1].id, photos[0].id],
+          photo_ids: [photos[0].id, photos[1].id],
         })
       ).data,
     ).not.toBe(true);
